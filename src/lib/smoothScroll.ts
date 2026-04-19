@@ -1,8 +1,13 @@
 // Native smooth scrolling only: wheel, keys, touch and anchors all stay with the browser.
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Told before the page glides somewhere, with the position it goes to: a pinned scene on the way can sit it out. */
+export const JUMP_EVENT = "page-jump";
+
 export function scrollToY(y: number, instant = false) {
-  window.scrollTo({ top: Math.max(0, y), behavior: instant || reducedMotion() ? "auto" : "smooth" });
+  const top = Math.min(Math.max(0, y), document.documentElement.scrollHeight - window.innerHeight);
+  window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: top }));
+  window.scrollTo({ top, behavior: instant || reducedMotion() ? "auto" : "smooth" });
 }
 
 export function scrollToHash(hash: string, instant = false) {
@@ -14,7 +19,8 @@ export function scrollToHash(hash: string, instant = false) {
     return false;
   }
   if (!el) return false;
-  scrollToY(el.getBoundingClientRect().top + window.scrollY, instant);
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  scrollToY(el.getBoundingClientRect().top + window.scrollY - margin, instant);
   return true;
 }
 

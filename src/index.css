@@ -278,6 +278,9 @@ a:focus-visible > .roll > span:last-child, button:focus-visible > .roll > span:l
 }
 
 /* Every section arrives as a sheet over the last one; the project detail uses the same edge. */
+:root { --menu: 88px; }
+@media (min-width: 768px) { :root { --menu: 96px; } }
+
 .sheet-edge {
   border-top-left-radius: 2rem;
   border-top-right-radius: 2rem;
