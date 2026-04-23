@@ -1,6 +1,7 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 import { contact, identity } from "@/data/portfolio";
+import { clearBrief, useBrief } from "@/lib/brief";
 import { Roll } from "./primitives";
 
 type Status = "idle" | "sending" | "sent" | "failed";
@@ -26,10 +27,39 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
+/** Puts what the visitor already said in Services into the form. A field they have written in themselves is never touched. */
+function usePrefill(formRef: RefObject<HTMLFormElement>, status: Status) {
+  const brief = useBrief();
+  const ours = useRef({ name: "", message: "", projectType: "" });
+  const [filled, setFilled] = useState<string[]>([]);
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const done: string[] = [];
+    for (const [field, label] of [["name", "name"], ["message", "message"]] as const) {
+      const el = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement;
+      if (el.value.trim() && el.value !== ours.current[field]) continue;
+      el.value = brief[field];
+      ours.current[field] = brief[field];
+      if (brief[field]) done.push(label);
+    }
+    const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="project_type"]')];
+    const chosen = radios.find((r) => r.checked)?.value ?? "";
+    if (!chosen || chosen === ours.current.projectType) {
+      for (const r of radios) r.checked = r.value === brief.projectType;
+      ours.current.projectType = brief.projectType;
+      if (brief.projectType) done.splice(brief.name && done[0] === "name" ? 1 : 0, 0, "what you need");
+    }
+    setFilled(done);
+  }, [brief, formRef, status]);
+  return filled;
+}
+
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Errors>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const filled = usePrefill(formRef, status);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -62,6 +92,7 @@ export function ContactForm() {
       const json = await res.json().catch(() => ({ success: false }));
       if (!json.success) throw new Error("Form service rejected the message");
       form.reset();
+      clearBrief();
       setStatus("sent");
     } catch {
       setStatus("failed");
@@ -80,9 +111,10 @@ export function ContactForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={status === "sending"} className="space-y-8">
+    <form ref={formRef} id="enquiry" tabIndex={-1} onSubmit={onSubmit} noValidate aria-busy={status === "sending"} className="scroll-mt-[calc(var(--menu)+3.5rem)] space-y-8 outline-none">
       <input type="hidden" name="subject" value={contact.subject} />
       <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" className="hidden" />
+      {filled.length > 0 && <p role="status" className="text-paper/85">Already filled in for you: {filled.join(", ")}.</p>}
       <Field id="name" label="Name" error={errors.name}>
         <input id="name" name="name" autoComplete="name" placeholder="Your Name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} className={FIELD} />
       </Field>

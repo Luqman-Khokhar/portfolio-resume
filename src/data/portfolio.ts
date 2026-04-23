@@ -463,7 +463,7 @@ export const contact = {
   heading: "Have something worth building?",
   intro: "Tell me about your idea, and let's explore how to bring it to life.",
   helper: "A few lines on what you're building, who it's for and when you'd like to launch is plenty.",
-  projectTypes: ["Web application", "Mobile app", "Full-stack product", "MVP", "Not sure yet"],
+  projectTypes: ["Web app", "Mobile app", "Desktop app", "Not sure yet"],
   submit: "Let's talk",
   // Kept for the current contact layout until the contact section is redesigned.
   connect: "Let's connect!",
