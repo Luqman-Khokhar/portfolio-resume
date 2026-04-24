@@ -281,6 +281,17 @@ a:focus-visible > .roll > span:last-child, button:focus-visible > .roll > span:l
 :root { --menu: 88px; }
 @media (min-width: 768px) { :root { --menu: 96px; } }
 
+/* The menu while that section is still an unstyled page. RawNav places its parts. */
+.raw-menu { position: absolute; inset: 0; overflow: hidden; background: #fff; transition: opacity 0.18s; }
+.raw-menu[data-on="false"] { visibility: hidden; }
+.raw-menu [data-bit], .raw-menu i { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.raw-menu [data-bit]:not([data-bit="logo"]) { white-space: pre; font: 400 100px/1 "Times New Roman", Times, serif; text-decoration: underline; }
+.raw-menu [data-bit].is-styled { font: 600 100px/1 "Funnel Sans", system-ui, sans-serif; text-decoration: none; }
+.raw-menu [data-bit]:not([data-bit="logo"])::after { content: ""; position: absolute; inset: -90px -15px; }
+.raw-menu [data-focus] { outline: 14px solid currentColor; outline-offset: 20px; }
+.raw-menu i { border: 1px solid #767676; border-radius: 99px; pointer-events: none; }
+.raw-menu [hidden] { display: none; }
+
 .sheet-edge {
   border-top-left-radius: 2rem;
   border-top-right-radius: 2rem;
