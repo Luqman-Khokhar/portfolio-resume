@@ -61,46 +61,38 @@ export const about = {
 
 export type Service = {
   title: string;
+  /** Where it runs, in a few words. */
+  runsOn: string;
+  /** The kinds of software, one card each. */
+  builds: string[];
+  /** The same in one sentence, for search engines and screen readers. */
   line: string;
-  deliver: string[];
-  solves: string;
-  expect: string;
 };
 
 export const servicesIntro = {
-  heading: "What I can build for you",
-  sub: "Four ways to work together, from a single feature to a whole product.",
-  cta: { prompt: "Not sure which fits?", label: "Tell me about your project", href: "#contact" },
+  heading: "What can I build for you?",
+  sub: "Software for web, mobile and desktop.",
 };
 
+// Web, mobile, desktop: the section plays them in this order.
 export const services: Service[] = [
   {
-    title: "Web Application Development",
-    line: "Fast, responsive web apps that hold up as you grow.",
-    deliver: ["Customer-facing web apps, portals and dashboards", "Booking flows, admin panels and role-based access", "React and Next.js front ends on a clean, maintainable codebase"],
-    solves: "You've outgrown spreadsheets, a slow legacy site, or an off-the-shelf tool that doesn't fit how you work.",
-    expect: "Works on every screen size, deployed to production, and a codebase another developer can pick up.",
+    title: "Web",
+    runsOn: "Every screen size",
+    builds: ["Websites", "Online stores", "Admin panels", "Booking systems"],
+    line: "Websites, online stores, admin panels and booking systems.",
   },
   {
-    title: "Mobile Application Development",
-    line: "One React Native codebase for iOS and Android.",
-    deliver: ["Cross-platform apps with React Native and Expo", "Real-time chat, push notifications, maps and location", "Social and magic-link sign-in"],
-    solves: "You need to reach customers on their phones without funding two separate native teams.",
-    expect: "I handle builds, store listings and submissions to the App Store and Google Play.",
+    title: "Mobile",
+    runsOn: "iPhone and Android",
+    builds: ["Chat apps", "Map apps"],
+    line: "Chat, map and booking apps for iPhone and Android.",
   },
   {
-    title: "Full-Stack Product Development",
-    line: "Frontend, backend and everything between.",
-    deliver: ["REST and GraphQL APIs with Node.js and Express", "MongoDB and SQL data models, authentication and roles", "Real-time features with Socket.io, Pusher or Firebase, plus deployment"],
-    solves: "You want one accountable engineer instead of coordinating separate frontend and backend freelancers.",
-    expect: "A clear architecture, documented APIs and a product that's live, not just a repo.",
-  },
-  {
-    title: "MVP & Startup Development",
-    line: "From idea to something real users can try.",
-    deliver: ["Scoping the smallest version worth launching", "Core user flows built first, polish where it counts", "Web, mobile, or both, from one stack"],
-    solves: "You need to validate an idea with real users before spending on everything.",
-    expect: "Tight scope, regular demos, and a codebase that can grow past version one.",
+    title: "Desktop",
+    runsOn: "Windows, macOS, Linux",
+    builds: ["Screen recorders", "Offline tools"],
+    line: "Offline tools and screen recorders for Windows, macOS and Linux.",
   },
 ];
 

@@ -74,12 +74,7 @@ ${services
     (s) => `<article>
 <h3>${esc(s.title)}</h3>
 <p>${esc(s.line)}</p>
-<h4>What I deliver</h4>
-${list(s.deliver)}
-<h4>What it solves</h4>
-<p>${esc(s.solves)}</p>
-<h4>What to expect</h4>
-<p>${esc(s.expect)}</p>
+<p>Runs on: ${esc(s.runsOn)}</p>
 </article>`,
   )
   .join("")}
