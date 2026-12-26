@@ -5,6 +5,7 @@ import { ArrowUpRight, Download } from "lucide-react";
 import { identity, navCta, navItems } from "@/data/portfolio";
 import { goToAnchor } from "@/lib/smoothScroll";
 import { Crest } from "./Crest";
+import { RawNav } from "./notbuilt/RawNav";
 import { EASE_OUT, NAV_TONE_EVENT } from "./primitives";
 
 const DRAWER = [0.32, 0.72, 0, 1] as const;
@@ -109,7 +110,7 @@ export function SiteNav() {
       <motion.div aria-hidden="true" className="fixed inset-x-0 top-0 z-[61] h-0.5 origin-left bg-honey" style={{ scaleX: bar }} />
       <div ref={barRef} className={`pointer-events-none fixed inset-x-0 top-0 ${open ? "z-[90]" : "z-[60]"} flex items-center justify-between px-4 pb-2 pt-4 transition-colors duration-500 motion-reduce:transition-none sm:px-6 md:px-12 md:pt-6 ${overLight && !open ? "text-ink" : "text-honey"}`}>
         <span aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 border-b backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${scrolled && !open ? "opacity-100" : "opacity-0"} ${overLight ? "border-ink/15 bg-paper/90" : "border-paper/10 bg-ink/90"}`} />
-        <a href="#home" onClick={(e) => go(e, "#home")} aria-label="Muhammad Luqman Khokhar, back to top" aria-hidden={open || undefined} tabIndex={open ? -1 : undefined} className={`rounded-full transition-opacity duration-300 ${open ? "pointer-events-none opacity-0" : "pointer-events-auto"}`}>
+        <a href="#home" onClick={(e) => go(e, "#home")} aria-label="Muhammad Luqman Khokhar, back to top" data-raw="logo" aria-hidden={open || undefined} tabIndex={open ? -1 : undefined} className={`rounded-full transition-opacity duration-300 ${open ? "pointer-events-none opacity-0" : "pointer-events-auto"}`}>
           <Crest className="h-16 w-auto" />
         </a>
 
@@ -119,6 +120,7 @@ export function SiteNav() {
               <a
                 key={item.href}
                 href={item.href}
+                data-raw={item.href}
                 onClick={(e) => go(e, item.href)}
                 aria-current={active === item.href ? "true" : undefined}
                 className={`pointer-events-auto rounded-sm py-2 text-sm font-semibold underline-offset-[6px] transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${active === item.href ? "underline decoration-2" : `opacity-90 ${HOVER_FINE}:hover:underline`}`}
@@ -131,6 +133,7 @@ export function SiteNav() {
             href={identity.cv}
             download="Muhammad_Luqman_Khokhar_CV.pdf"
             aria-label="Download CV (PDF)"
+            data-raw="cv"
             aria-hidden={open || undefined}
             tabIndex={open ? -1 : undefined}
             className={`hidden min-h-11 items-center gap-2 rounded-full border border-current px-4 text-sm font-semibold transition-[background-color,color,opacity] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 lg:inline-flex ${HOVER_FINE}:hover:bg-honey ${HOVER_FINE}:hover:text-ink ${HOVER_FINE}:hover:border-honey ${open ? "pointer-events-none opacity-0" : "pointer-events-auto"}`}
@@ -140,6 +143,7 @@ export function SiteNav() {
           </a>
           <a
             href={navCta.href}
+            data-raw="cta"
             onClick={(e) => go(e, navCta.href)}
             aria-hidden={open || undefined}
             tabIndex={open ? -1 : undefined}
@@ -148,7 +152,7 @@ export function SiteNav() {
             {navCta.label}
           </a>
         <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger data-nav-toggle aria-label={open ? "Close menu" : "Open menu"} className="group pointer-events-auto flex h-12 w-12 items-center justify-end rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current lg:hidden">
+          <Dialog.Trigger data-nav-toggle data-raw="menu" aria-label={open ? "Close menu" : "Open menu"} className="group pointer-events-auto flex h-12 w-12 items-center justify-end rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current lg:hidden">
             {/* SVG bars antialias instead of snapping to device pixels, so browser zoom cannot leave one thinner. */}
             <svg aria-hidden="true" viewBox="0 0 32 14" className="h-3.5 w-8 overflow-visible fill-current">
               <rect width="32" height="2" className={`origin-center [transform-box:fill-box] transition-transform duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${open ? "translate-y-[6px] rotate-45" : "group-hover:-translate-y-0.5"}`} />
@@ -249,6 +253,7 @@ export function SiteNav() {
           </AnimatePresence>
         </Dialog.Root>
         </div>
+        <RawNav bar={barRef} hidden={open} onGo={go} onMenu={() => setOpen(true)} />
       </div>
     </>
   );

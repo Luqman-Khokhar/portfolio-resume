@@ -5,6 +5,7 @@ import { HeroStage } from "@/components/site/HeroStage";
 import { PortalFrame } from "@/components/site/PortalFrame";
 import { AboutSection } from "@/components/site/AboutSection";
 import { SkillsKeyboard } from "@/components/site/SkillsKeyboard";
+import { ServicesSection } from "@/components/site/notbuilt";
 import { ProcessSection } from "@/components/site/ProcessSection";
 import { ProjectsIndex } from "@/components/site/ProjectsIndex";
 import { ExperienceYears } from "@/components/site/ExperienceYears";
@@ -32,6 +33,7 @@ const Index = () => {
         <HeroStage ready={ready} />
         <PortalFrame />
         <AboutSection />
+        <ServicesSection ready={ready} />
         <ProjectsIndex />
         <ProcessSection />
         <ExperienceYears />
