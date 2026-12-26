@@ -4,7 +4,7 @@ import { CARDS, GROUPS, SHELF, WORDS } from "./content";
 import type { Dims, Layouts, Scene, Size, Spot } from "./layouts";
 import type { Ruler } from "./ruler";
 import { between, clamp, DEEP, ease, EMBER, HONEY, INK, lerp, LINK, PAPER, SKY, snap, tint, tintAlong } from "./theme";
-import { BUILT, CHANGE_SECONDS, FOLDER_SECONDS, platformAt, STAGE, steppedScroll, STOPS } from "./timeline";
+import { BUILT, CHANGE_SECONDS, FOLDER_SECONDS, PLAY, platformAt, STAGE, steppedScroll, STOPS, WHEEL } from "./timeline";
 import type { Visitor } from "./visitor";
 
 export type View = { size: Size; dims: Dims; layouts: Layouts; ruler: Ruler; visitor: Visitor };
@@ -33,6 +33,11 @@ export class Engine {
   /** How far the Projects folder is open. */
   private x = 0;
   private to = -1;
+  /** The visitor pressed something that leads to this place in the section: get there without delay. */
+  private hurry: number | null = null;
+  /** While the wheel moves the page: where it is and where it is going, in pixels. */
+  private wheel: { at: number; to: number } | null = null;
+  private listening = false;
   /** Where the page itself is, before any stepping. */
   private here = -1;
   /** For a moment after a phone is turned, the browser moves the page by itself. This is the place to go back to. */
@@ -82,11 +87,14 @@ export class Engine {
     this.pin = pin;
     window.addEventListener("scroll", this.aim, { passive: true });
     window.addEventListener(JUMP_EVENT, this.onJump);
+    window.addEventListener("touchstart", this.onTouch, { passive: true });
     this.calm.addEventListener("change", this.aim);
     return () => {
       window.removeEventListener("scroll", this.aim);
       window.removeEventListener(JUMP_EVENT, this.onJump);
+      window.removeEventListener("touchstart", this.onTouch);
       this.calm.removeEventListener("change", this.aim);
+      this.listen(false);
       cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.stopReplay?.();
@@ -136,6 +144,7 @@ export class Engine {
     if (this.hold && performance.now() > this.hold.until) this.hold = null;
     if (this.hold && Math.abs(s - this.hold.s) > 0.004) return this.keep();
     this.here = s;
+    this.listen(s > -1 && !this.calm.matches);
     this.to = this.calm.matches ? steppedScroll(s) : s;
     // Off screen there is nothing to play: be ready in the right state. The same goes for a page that opens in the middle.
     if (!this.settled || s <= -1) {
@@ -146,6 +155,57 @@ export class Engine {
     }
     this.wake();
   };
+
+  /** The wheel is only listened to while the section is near: elsewhere scrolling stays entirely with the browser. */
+  private listen(yes: boolean) {
+    if (yes === this.listening) return;
+    this.listening = yes;
+    if (yes) window.addEventListener("wheel", this.onWheel, { passive: false });
+    else window.removeEventListener("wheel", this.onWheel);
+  }
+
+  private onWheel = (e: WheelEvent) => {
+    this.hurry = null;
+    // Zooming, scrolling sideways, an open menu, or a swipe that the browser is already busy with.
+    if (!this.view || this.jump !== null || e.defaultPrevented || !e.cancelable || document.body.hasAttribute("data-scroll-locked") || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const { rh } = this.view.size;
+    const y = window.scrollY;
+    const start = this.zero();
+    const end = start + STAGE.end * rh;
+    const inside = e.deltaY > 0 ? y > start - 1 && y < end - 1 : y > start + 1 && y < end + 1;
+    if (!inside) {
+      this.wheel = null;
+      return;
+    }
+    e.preventDefault();
+    const by = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? rh : 1);
+    const turned = this.wheel && (this.wheel.to - this.wheel.at) * by < 0;
+    const from = this.wheel && !turned ? this.wheel.to : y;
+    const ahead = WHEEL.ahead * rh;
+    this.wheel = { at: this.wheel?.at ?? y, to: clamp(from + by, y - ahead * 2, y + ahead) };
+    this.wake();
+  };
+
+  private onTouch = () => {
+    this.hurry = null;
+    this.wheel = null;
+  };
+
+  /** One frame of the wheel's movement. */
+  private roll(seconds: number) {
+    const { wheel } = this;
+    if (!wheel) return;
+    // Something else moved the page meanwhile, a key or the scroll bar: that wins.
+    if (Math.abs(window.scrollY - wheel.at) > 3) {
+      this.wheel = null;
+      return;
+    }
+    const left = wheel.to - wheel.at;
+    const most = (left > 0 ? WHEEL.down : WHEEL.up) * this.view!.size.rh * seconds;
+    wheel.at = Math.abs(left) < 0.5 ? wheel.to : wheel.at + clamp(left * (1 - Math.exp(-seconds * 11)), -most, most);
+    window.scrollTo({ top: wheel.at, behavior: "instant" });
+    if (wheel.at === wheel.to) this.wheel = null;
+  }
 
   private wake() {
     if (this.frame) return;
@@ -159,13 +219,19 @@ export class Engine {
     const calm = this.calm.matches;
     const jumping = this.jump !== null;
 
-    // The build follows the scroll with a short glide.
+    const moment = clamp(passed, 0.001, 0.05);
+    this.roll(moment);
+
+    // The build follows the scroll with a short glide, and never faster than one can watch. Far behind, it catches up.
     const gap = this.to - this.s;
-    if (!jumping) this.s = calm || Math.abs(gap) < 0.0006 ? this.to : this.s + gap * (1 - Math.exp(-clamp(passed, 0.001, 0.05) * 14));
+    const hurry = this.hurry !== null;
+    const most = hurry ? Infinity : moment * (gap > 0 ? Math.max(PLAY.down, gap * 0.8) : Math.max(PLAY.up, -gap * 3));
+    if (!jumping) this.s = calm || Math.abs(gap) < 0.0006 ? this.to : this.s + clamp(gap * (1 - Math.exp(-moment * (hurry ? 14 : 10))), -most, most);
+    if (hurry && this.s === this.to && Math.abs(this.to - this.hurry!) < 0.01) this.hurry = null;
 
     // The platforms and the folder run on their own clocks.
     const beat = clamp(passed, 0.001, 0.12);
-    const goal = jumping ? this.v : platformAt(this.to);
+    const goal = jumping ? this.v : platformAt(this.s);
     const far = goal - this.v;
     this.v = calm || Math.abs(far) < 0.0001 ? goal : this.v + Math.sign(far) * Math.min(Math.abs(far), (beat / CHANGE_SECONDS) * Math.max(1, Math.abs(far) * 1.2));
     const open = jumping ? (this.jumpOpens ? 1 : this.x) : this.to >= STAGE.open ? 1 : 0;
@@ -174,7 +240,7 @@ export class Engine {
 
     if (!jumping) this.time(t);
     this.paint();
-    const still = (jumping || this.s === this.to) && this.v === goal && this.x === open;
+    const still = !this.wheel && (jumping || this.s === this.to) && this.v === goal && this.x === open;
     this.frame = still ? 0 : requestAnimationFrame(this.tick);
   };
 
@@ -216,7 +282,10 @@ export class Engine {
     const bottom = start + STAGE.end * this.view.size.rh;
     if (Math.abs(target - from) < 2) return;
     const passes = Math.min(from, target) < bottom && Math.max(from, target) > start + STAGE.raw * this.view.size.rh;
-    if (!passes || (from > top && from < bottom && target > start - 2 && target < bottom)) return;
+    this.wheel = null;
+    if (from > top && from < bottom && target > start - 2 && target < bottom) this.hurry = (target - start) / this.view.size.rh;
+    else this.hurry = null;
+    if (!passes || this.hurry !== null) return;
     this.stopReplay?.();
     this.jump = target;
     setRawMenu({ on: false, layout: 0, type: 0, colour: 0 });
@@ -249,6 +318,8 @@ export class Engine {
   private glide(s: number, extra = 0) {
     if (!this.view || !this.track) return;
     this.stopReplay?.();
+    this.wheel = null;
+    this.hurry = s;
     window.scrollTo({ top: this.zero() + s * this.view.size.rh + extra, behavior: this.calm.matches ? "auto" : "smooth" });
   }
 
@@ -282,7 +353,7 @@ export class Engine {
       if (put !== null && Math.abs(window.scrollY - put) > 3) return stop();
       began = began || t;
       const i = Math.min(4, Math.floor((t - began) / 1400));
-      const p = calm ? i / 4 : clamp((t - began - 500) / 8000);
+      const p = calm ? i / 4 : clamp((t - began - 500) / 12000);
       const top = Math.round(start + (calm ? marks[i] : STOPS[2] * p) * rh);
       if (top !== put) {
         window.scrollTo({ top, behavior: "auto" });
