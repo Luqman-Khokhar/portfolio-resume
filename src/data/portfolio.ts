@@ -54,8 +54,8 @@ export const about = {
   ],
   facts: [
     { value: "2023", label: "Shipping since" },
-    { value: "10", label: "Products in this portfolio" },
-    { value: "iOS · Android · Web", label: "Platforms shipped" },
+    { value: "11", label: "Products in this portfolio" },
+    { value: "iOS · Android\nWeb · Linux", label: "Platforms shipped" },
   ],
 };
 
@@ -198,7 +198,7 @@ export const experience = [
 export type Project = {
   title: string;
   type: string;
-  platform: "mobile" | "web" | "all";
+  platform: "mobile" | "web" | "all" | "desktop";
   description: string;
   tech: string[];
   cover: string;
@@ -208,6 +208,7 @@ export type Project = {
   demo?: string;
   appStore?: string;
   portal?: string;
+  download?: string;
   context: string;
   contribution?: string;
   features: string[];
@@ -221,7 +222,7 @@ export type Project = {
 // Chirpbyte now links its App Store listing instead. Kroolo Play Store listing verified 2026-11-14.
 export const projectsIntro = {
   title: "Selected work",
-  sub: "Ten products. Nine are live on the App Store, Google Play or the web.",
+  sub: "Eleven products. Nine are live on the App Store, Google Play or the web, and one is a free app for Linux.",
 };
 
 export const projects: Project[] = [
@@ -389,20 +390,37 @@ export const projects: Project[] = [
     status: "private",
     note: "Private build, not publicly launched.",
   },
+  {
+    title: "Frameo",
+    type: "Screenshot & Screen Recording App",
+    platform: "desktop",
+    description: "An offline screenshot and screen-recording app for Linux Mint: capture the screen, a window or a region, draw on it, record with sound, then trim or compress the video. Its own controls never appear in the capture.",
+    tech: ["Tauri", "Rust", "JavaScript", "C", "FFmpeg"],
+    cover: "/Projects/covers/frameo.webp",
+    logo: "/Projects/icons/frameo.webp",
+    coverAlt: "Frameo's trim window: a screen recording above a timeline, with the part to keep marked and an Export button",
+    download: "https://github.com/Luqman-Khokhar/Frameo/releases",
+    context: "Personal project · open source",
+    features: ["Record the screen with system sound and microphone, and draw on it while recording", "Screenshots of the full screen, a window or a region, with arrows, text and pixelate", "Trim, split and compress videos without going online"],
+    status: "live",
+    note: "Runs on Linux Mint (Cinnamon on X11). Free, under the MIT licence.",
+  },
 ];
 
 /** A project's public links, the store or live site first. */
-export const projectLinks = (project: Pick<Project, "demo" | "company" | "appStore" | "portal">) => [
+export const projectLinks = (project: Pick<Project, "demo" | "company" | "appStore" | "portal" | "download">) => [
   ...(project.demo ? [{ href: project.demo, label: project.demo.includes("play.google.com") ? "Open on Google Play" : "Visit live site" }] : []),
   ...(project.appStore ? [{ href: project.appStore, label: "Open on App Store" }] : []),
   ...(project.portal ? [{ href: project.portal, label: "Tracking portal" }] : []),
   ...(project.company ? [{ href: project.company, label: "Company site" }] : []),
+  ...(project.download ? [{ href: project.download, label: "Download for Linux" }] : []),
 ];
 
 export const platformLabel: Record<Project["platform"], string> = {
   mobile: "Mobile",
   web: "Web",
   all: "Web + Mobile",
+  desktop: "Linux desktop",
 };
 
 /** What a detail sheet shows: a project, or anything shaped like one. */
@@ -425,7 +443,7 @@ export type TableCard = {
 
 const projectNamed = (title: string) => projects.find((p) => p.title === title) as Project;
 
-// The projects table holds the ten projects.
+// The projects table holds the eleven projects.
 export const tableCards: TableCard[] = [
   { label: "Prayer Finder", title: "Saleem", sub: "Mobile App", sheet: projectNamed("Saleem Mosque Finder") },
   { label: "Vehicle Tracking", title: "NexGen Tracker", sub: "Web App", sheet: projectNamed("NexGen Tracker") },
@@ -437,6 +455,7 @@ export const tableCards: TableCard[] = [
   { label: "Travel Booking", title: "AlSalaam Tourism", sub: "Web + Mobile", sheet: projectNamed("AlSalaam Tourism") },
   { label: "Data Management", title: "Primax Portal", sub: "Web App", sheet: projectNamed("Primax Portal") },
   { label: "Live Streaming", title: "Ace Live", sub: "Web + Mobile", sheet: projectNamed("Ace Live") },
+  { label: "Screen Recording", title: "Frameo", sub: "Desktop App", sheet: projectNamed("Frameo") },
 ];
 
 // A store is proof when the project's demo link is its listing there.

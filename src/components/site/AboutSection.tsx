@@ -28,7 +28,7 @@ export function AboutSection() {
               <Reveal key={fact.label} delay={i * 0.08}>
                 <div className="flex flex-col gap-2 border-b border-ink/25 py-5 md:h-full md:border-b-0 md:border-r md:px-6 md:first:pl-0 md:last:border-r-0">
                   <dt className="eyebrow text-ink/80">{fact.label}</dt>
-                  <dd className="font-display text-4xl font-bold leading-none md:text-5xl">{fact.value}</dd>
+                  <dd className="whitespace-pre-line font-display text-4xl font-bold leading-none md:text-5xl">{fact.value}</dd>
                 </div>
               </Reveal>
             ))}
