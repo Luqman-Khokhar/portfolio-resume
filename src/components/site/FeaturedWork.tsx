@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { platformLabel, type Project } from "@/data/portfolio";
 import { FoilPlate } from "./foil";
@@ -9,15 +10,19 @@ import { Reveal } from "./primitives";
 const SIZES = "(min-width: 1024px) 56vw, 100vw";
 const label = "text-xs font-semibold uppercase tracking-[0.12em] text-ink/70";
 
+/** A Reveal that is already there: for the case study that arrives out of the Projects folder in Services. */
+const Still = ({ children, className }: { children: ReactNode; className?: string; delay?: number }) => <div className={className}>{children}</div>;
+
 /** One featured case study: cover on a foil plate beside the problem, solution, my role, features and outcome. Alternates sides at lg. */
-export function CaseStudy({ project, index, flip, eager }: { project: Project; index: number; flip: boolean; eager?: boolean }) {
+export function CaseStudy({ project, index, flip, eager, still, copy }: { project: Project; index: number; flip: boolean; eager?: boolean; still?: boolean; copy?: boolean }) {
   const f = project.featured;
   const icons = PLATFORM_ICONS[project.platform];
   if (!f) return null;
+  const Rise = still ? Still : Reveal;
 
   return (
-    <article aria-labelledby={`case-${index}-title`} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-x-12">
-      <Reveal className={`min-w-0 lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
+    <article aria-labelledby={copy ? undefined : `case-${index}-title`} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-x-12">
+      <Rise className={`min-w-0 lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
         <FoilPlate className="foil-shadow">
           <div className="plate-window relative aspect-[16/10] overflow-hidden bg-ink">
             <img
@@ -33,14 +38,14 @@ export function CaseStudy({ project, index, flip, eager }: { project: Project; i
             />
           </div>
         </FoilPlate>
-      </Reveal>
+      </Rise>
 
-      <Reveal delay={0.08} className={`min-w-0 lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
+      <Rise delay={0.08} className={`min-w-0 lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
         <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-2 text-ink/80">
           <span className="tabular-nums text-honey-ink">{String(index + 1).padStart(2, "0")}</span>
           <ContextBadge>{project.context}</ContextBadge>
         </p>
-        <h3 id={`case-${index}-title`} className="mt-4 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[0.95] tracking-[-0.02em] [text-wrap:balance]">
+        <h3 id={copy ? undefined : `case-${index}-title`} className="mt-4 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[0.95] tracking-[-0.02em] [text-wrap:balance]">
           {project.title}
         </h3>
         <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.9375rem] font-medium text-ink/80">
@@ -101,17 +106,17 @@ export function CaseStudy({ project, index, flip, eager }: { project: Project; i
         </div>
 
         <ProjectLinks project={project} className="mt-6" />
-      </Reveal>
+      </Rise>
     </article>
   );
 }
 
 /** The projects that get a full write-up, one editorial row each. */
-export function FeaturedWork({ items }: { items: Project[] }) {
+export function FeaturedWork({ items, copy }: { items: Project[]; copy?: boolean }) {
   return (
     <div className="mt-14 space-y-16 md:mt-20 md:space-y-24">
       {items.map((p, i) => (
-        <CaseStudy key={p.title} project={p} index={i} flip={i % 2 === 1} eager={false} />
+        <CaseStudy key={p.title} project={p} index={i} flip={i % 2 === 1} eager={i === 0} still={i === 0} copy={copy} />
       ))}
     </div>
   );

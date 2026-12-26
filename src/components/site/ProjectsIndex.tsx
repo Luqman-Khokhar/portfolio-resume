@@ -6,11 +6,30 @@ import { ProjectAccordion } from "./ProjectAccordion";
 import { ProjectStage } from "./ProjectStage";
 import { STAGE_ID, tabId } from "./projectMedia";
 import { PLATFORM_ICONS } from "./platformIcons";
-import { EASE_OUT, RiseText, useMediaQuery } from "./primitives";
+import { EASE_OUT, useMediaQuery } from "./primitives";
 import { useHoverIntent } from "./useHoverIntent";
 
 const featured = projects.filter((p) => p.featured);
 const more = projects.filter((p) => !p.featured);
+
+/** The start of Work. Services shows a copy of it coming out of its Projects folder, so it stands still: any entrance here would be seen as a jump. */
+export function WorkTop({ copy = false }: { copy?: boolean }) {
+  return (
+      <div data-nav-tone="light" className="mx-auto max-w-[100rem] px-4 pb-20 pt-20 sm:px-6 md:pb-28 md:pt-28">
+        <header className="md:flex md:items-end md:justify-between md:gap-10">
+          <div>
+            <p className="eyebrow text-honey-ink">Work</p>
+            <h2 id={copy ? undefined : "projects-title"} className="mt-3 font-display text-[clamp(2.75rem,7vw,5.5rem)] font-bold leading-[0.9] tracking-[-0.02em]">
+              {projectsIntro.title}
+            </h2>
+          </div>
+          <p className="mt-4 max-w-[26rem] text-[1.0625rem] leading-relaxed text-ink/80 md:mt-0 md:pb-1">{projectsIntro.sub}</p>
+        </header>
+
+        <FeaturedWork items={copy ? featured.slice(0, 1) : featured} copy={copy} />
+      </div>
+  );
+}
 
 /** Work: three case studies written up in full, then every other project behind a name index and a plate viewer. */
 export function ProjectsIndex() {
@@ -111,20 +130,8 @@ export function ProjectsIndex() {
   );
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="sheet-edge relative -mt-10 bg-paper text-ink md:-mt-16 [overflow:clip]">
-      <div className="mx-auto max-w-[100rem] px-4 pb-20 pt-20 sm:px-6 md:pb-28 md:pt-28">
-        <header className="md:flex md:items-end md:justify-between md:gap-10">
-          <div>
-            <p className="eyebrow text-honey-ink">Work</p>
-            <h2 id="projects-title" className="mt-3 font-display text-[clamp(2.75rem,7vw,5.5rem)] font-bold leading-[0.9] tracking-[-0.02em]">
-              <RiseText text={projectsIntro.title} />
-            </h2>
-          </div>
-          <p className="mt-4 max-w-[26rem] text-[1.0625rem] leading-relaxed text-ink/80 md:mt-0 md:pb-1">{projectsIntro.sub}</p>
-        </header>
-
-        <FeaturedWork items={featured} />
-      </div>
+    <section id="projects" aria-labelledby="projects-title" className="nb-under relative bg-paper text-ink [overflow:clip]">
+      <WorkTop />
 
       <div className="bg-ink-deep text-paper">
         <motion.div
