@@ -1,7 +1,7 @@
 import { JUMP_EVENT } from "@/lib/smoothScroll";
 import { setRawMenu } from "@/lib/rawMenu";
 import { CARDS, GROUPS, SHELF, WORDS } from "./content";
-import type { Dims, Layouts, Scene, Size, Spot } from "./layouts";
+import { progressBar, type Dims, type Layouts, type Scene, type Size, type Spot } from "./layouts";
 import type { Ruler } from "./ruler";
 import { between, clamp, DEEP, ease, EMBER, HONEY, INK, lerp, LINK, PAPER, SKY, snap, tint, tintAlong } from "./theme";
 import { BUILT, CHANGE_SECONDS, FOLDER_SECONDS, PLAY, platformAt, STAGE, steppedScroll, STOPS, WHEEL } from "./timeline";
@@ -427,6 +427,9 @@ export class Engine {
     const jumping = this.jump !== null;
     const x = Math.max(this.x, jumping ? 0 : clamp((Math.max(s, this.to) - STAGE.open) / 0.3));
     const gone = !jumping && x === 1 && this.to >= STAGE.end;
+    // The progress bar moves all the way through, also where the scene stands still. It is full when the folder opens.
+    const done = num(clamp((this.calm.matches ? this.here : s) / STAGE.open));
+    this.set("progressfill", { transform: view.dims.wide ? `scaleY(${done})` : `scaleX(${done})` });
     const key = [s < STAGE.pictures + 0.02 ? s : 9, v, x, gone, jumping].join("|");
     if (key === this.painted) return;
     this.painted = key;
@@ -514,6 +517,15 @@ export class Engine {
       clipPath: pC >= 1 ? "none" : `circle(${px(reach)} at ${px(heart.x)} ${px(heart.y)})`,
     });
     set("guides", { visibility: seen(pA > 0 && pC < 0.5), opacity: num(clamp(pA / 0.15) * (1 - clamp(pC / 0.5)) * 0.55), clipPath: `inset(0 0 ${num(100 - clamp(pA / 0.6) * 100)}% 0)` });
+
+    // ---- the progress bar takes the colours of whatever is behind it: plain page, honey, blue, paper ----
+    const track = progressBar(size, dims);
+    const trackY = (track.y + track.h / 2 + size.menu) / Z;
+    const onPaper = v > 2 ? clamp((trackY - full * (1 - snap(clamp((v - 2) / 0.72)))) / 40) : 0;
+    const behind = coloured((track.x + track.w / 2) / Z, trackY) + h[0] + onPaper;
+    set("progress", { opacity: num(1 - clamp(x / 0.2)) });
+    set("progresstrack", { backgroundColor: tintAlong(["#000000", DEEP, PAPER, DEEP], behind) });
+    set("progressfill", { backgroundColor: tintAlong(["#000000", DEEP, HONEY, EMBER], behind) });
 
     /** Draws a text: its first letters already have the new typeface, the rest still have the browser's. */
     const type = (name: string, text: string, spot: Spot, o: { colour: string; delay?: number; opacity?: number; whole?: boolean }) => {

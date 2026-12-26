@@ -36,6 +36,8 @@
 .nb .nb-input:focus { outline: 0; }
 .nb-bar:has(:focus-visible) { box-shadow: 0 0 0 2px #ed3f1c; }
 
+.nb-progress { position: absolute; overflow: hidden; overflow: clip; border-radius: 2px; pointer-events: none; }
+
 /* Cards */
 .nb-card { overflow: hidden; transition: translate 0.28s cubic-bezier(0.2, 0.9, 0.2, 1); }
 .nb[data-ready="true"] .nb-card { cursor: pointer; }

@@ -7,7 +7,7 @@ import { Chat, type Talk } from "./Chat";
 import { Computer, Stand } from "./Computer";
 import { GROUPS, PROJECT_TYPES, topicOf, WORDS } from "./content";
 import { Engine, type View } from "./engine";
-import { dimsOf, makeLayouts, type Size } from "./layouts";
+import { dimsOf, makeLayouts, progressBar, type Size } from "./layouts";
 import { Clips, Recorder, type Take } from "./Recorder";
 import { createRuler } from "./ruler";
 import { Store } from "./Store";
@@ -122,6 +122,7 @@ export default function Scene({ track }: { track: RefObject<HTMLElement> }) {
     const { plain, store, phone, desktop } = layouts;
     // On a phone, fields under 16px make iOS zoom the page.
     const small = wide ? 12 : 16;
+    const progress = progressBar(size, dims);
     const messageF = Math.max(small, 16 * phone.k);
     const column = wide ? [W * 0.045, W * 0.0585, W * 0.0773] : [18, W * 0.2, W * 0.235];
     const guides = `repeating-linear-gradient(90deg, rgba(237, 63, 28, 0.22) 0px, rgba(237, 63, 28, 0.22) ${column[1]}px, transparent ${column[1]}px, transparent ${column[2]}px) ${column[0]}px 0`;
@@ -182,6 +183,10 @@ export default function Scene({ track }: { track: RefObject<HTMLElement> }) {
             <div ref={engine.part("shortcutsToPlatforms")} className="nb-layer">
               {GROUPS.map((group, i) => <button key={group.name} ref={engine.part(`show${i}`)} type="button" aria-label={`Show me ${group.name.toLowerCase()}`} onClick={() => engine.goTo(i)} className="nb-layer" />)}
             </div>
+          </div>
+          <div ref={engine.part("progress")} aria-hidden="true" className="nb-progress" style={{ left: progress.x, top: progress.y, width: progress.w, height: progress.h }}>
+            <div ref={engine.part("progresstrack")} className="nb-fill" style={{ opacity: 0.28 }} />
+            <div ref={engine.part("progressfill")} className="nb-fill" style={{ transformOrigin: "0 0" }} />
           </div>
         </div>
 

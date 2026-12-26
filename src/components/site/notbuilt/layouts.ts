@@ -59,6 +59,13 @@ export function dimsOf({ rw, rh, extra, menu }: Size): Dims {
   return { W: rw / Z, H: rh / Z, Z, wide, menu: menu / Z, extra: extra / Z };
 }
 
+/** The section's progress bar, in real pixels under the menu. Upright in the empty right margin; on phones flat, below everything else. */
+export function progressBar({ rw, rh, menu }: Size, { wide, Z }: Dims) {
+  const room = rh - menu;
+  const long = wide ? clamp(room * 0.18, 72, 150) : 96;
+  return wide ? { x: rw * 0.9775 - 1.5, y: (room - long) / 2, w: 3, h: long } : { x: (rw - long) / 2, y: room - 6.5 * Z - 1.5, w: long, h: 3 };
+}
+
 const HEADLINE_GAP = 0.24;
 
 /** Sets a platform's headline at size f. It breaks at the marked places, or with `wrap` wherever it must. */
