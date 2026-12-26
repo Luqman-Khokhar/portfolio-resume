@@ -282,7 +282,7 @@ a:focus-visible > .roll > span:last-child, button:focus-visible > .roll > span:l
 :root { --menu: 88px; }
 @media (min-width: 768px) { :root { --menu: 96px; } }
 /* A link to it lands on the plain page's first line, just before the build starts. */
-.nb-track { height: calc(800vh - var(--menu)); height: calc(700svh + 100lvh - var(--menu)); scroll-margin-top: calc(var(--menu) - 1.5rem); }
+.nb-track { height: calc(660vh - var(--menu)); height: calc(560svh + 100lvh - var(--menu)); scroll-margin-top: calc(var(--menu) - 1.5rem); }
 /* If the scene cannot load, its text stands there as a normal section. The padding is the part that Work slides under. */
 .nb-track.is-text { height: auto; padding-bottom: calc(100vh - var(--menu)); padding-bottom: calc(100lvh - var(--menu)); }
 .nb-back { bottom: calc(100vh - var(--menu)); bottom: calc(100lvh - var(--menu)); }
