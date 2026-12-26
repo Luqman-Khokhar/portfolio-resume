@@ -7,7 +7,7 @@ Personal portfolio of **Muhammad Luqman Khokhar**, a React Native, React.js and 
 
 ## Overview
 
-A single-page portfolio built with Vite, React and TypeScript. It presents services, ten shipped products with case-study detail, work experience, an interactive tech-stack keyboard and a contact form. Most of the projects are live on the App Store, Google Play or the web.
+A single-page portfolio built with Vite, React and TypeScript. It presents services, eleven products with case-study detail, work experience, an interactive tech-stack keyboard and a contact form. Most of the projects are live on the App Store, Google Play or the web.
 
 ### Highlights
 

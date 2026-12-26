@@ -54,36 +54,24 @@ updated: 2026-11-14
 | Value | Label |
 |---|---|
 | 2023 | Shipping since |
-| 10 | Products in this portfolio |
-| iOS · Android · Web | Platforms shipped |
+| 11 | Products in this portfolio |
+| iOS · Android / Web · Linux (two lines) | Platforms shipped |
 
 ## 3b. Services
 
-Heading: What I can build for you. Intro: Four ways to work together, from a single feature to a whole product. Closing prompt: "Not sure which fits?" + link "Tell me about your project" (→ `#contact`).
+Heading: What can I build for you? Sub: Software for web, mobile and desktop.
 
-### Web Application Development
-- **Line:** Fast, responsive web apps that hold up as you grow.
-- **What you get:** Customer-facing web apps, portals and dashboards; Booking flows, admin panels and role-based access; React and Next.js front ends on a clean, maintainable codebase
-- **Good fit if:** You've outgrown spreadsheets, a slow legacy site, or an off-the-shelf tool that doesn't fit how you work.
-- **What to expect:** Works on every screen size, deployed to production, and a codebase another developer can pick up.
+| Platform | Runs on | Cards | In one line |
+|---|---|---|---|
+| Web | Every screen size | Websites, Online stores, Admin panels, Booking systems | Websites, online stores, admin panels and booking systems. |
+| Mobile | iPhone and Android | Chat apps, Map apps | Chat, map and booking apps for iPhone and Android. |
+| Desktop | Windows, macOS, Linux | Screen recorders, Offline tools | Offline tools and screen recorders for Windows, macOS and Linux. |
 
-### Mobile Application Development
-- **Line:** One React Native codebase for iOS and Android.
-- **What you get:** Cross-platform apps with React Native and Expo; Real-time chat, push notifications, maps and location; Social and magic-link sign-in
-- **Good fit if:** You need to reach customers on their phones without funding two separate native teams.
-- **What to expect:** I handle builds, store listings and submissions to the App Store and Google Play.
+The section ("Not built yet", code in `src/components/site/notbuilt/`) arrives as an unstyled page and builds itself while the visitor scrolls: plain page, cards, online store, phone app, desktop app. The Projects folder on the desktop opens into Work. "Get it built" fills in the contact form with the name, platform and message the visitor gave.
 
-### Full-Stack Product Development
-- **Line:** Frontend, backend and everything between.
-- **What you get:** REST and GraphQL APIs with Node.js and Express; MongoDB and SQL data models, authentication and roles; Real-time features with Socket.io, Pusher or Firebase, plus deployment
-- **Good fit if:** You want one accountable engineer instead of coordinating separate frontend and backend freelancers.
-- **What to expect:** A clear architecture, documented APIs and a product that's live, not just a repo.
-
-### MVP & Startup Development
-- **Line:** From idea to something real users can try.
-- **What you get:** Scoping the smallest version worth launching; Core user flows built first, polish where it counts; Web, mobile, or both, from one stack
-- **Good fit if:** You need to validate an idea with real users before spending on everything.
-- **What to expect:** Tight scope, regular demos, and a codebase that can grow past version one.
+- **First line on the plain page:** It isn't broken. It isn't built yet. Keep scrolling.
+- **Chat answers:** Map: "Like Saleem, my mosque finder on both app stores." Booking: "Pick a time." Chat: "You are using one. I have built live chat into Chirpbyte and Kroolo too."
+- **Last line on the desktop:** You built this in {seconds} seconds. (the visitor's real time)
 
 ## 3c. Process
 
@@ -276,18 +264,31 @@ Intro: Four teams since 2023, from agency client work to owning a product.
 - **Image:** `/Projects/covers/acelive.webp`
 - **Note:** Private build, not publicly launched.
 
+### 11. Frameo
+- **Type:** Screenshot & Screen Recording App
+- **Platform:** desktop (Linux only; Windows and macOS are not supported)
+- **Status:** live
+- **Context:** Personal project · open source
+- **Description:** An offline screenshot and screen-recording app for Linux Mint: capture the screen, a window or a region, draw on it, record with sound, then trim or compress the video. Its own controls never appear in the capture.
+- **My role:** (not stated; omitted, not shown on the site)
+- **Key features:** Record the screen with system sound and microphone, and draw on it while recording; Screenshots of the full screen, a window or a region, with arrows, text and pixelate; Trim, split and compress videos without going online
+- **Tech:** Tauri, Rust, JavaScript, C, FFmpeg
+- **Image:** `/Projects/covers/frameo.webp` (screenshot of the app's trim window)
+- **Download:** https://github.com/Luqman-Khokhar/Frameo/releases
+- **Note:** Runs on Linux Mint (Cinnamon on X11). Free, under the MIT licence.
+
 ### Projects section copy
-Title: Selected work. Sub: Ten products. Nine are live on the App Store, Google Play or the web.
+Title: Selected work. Sub: Eleven products. Nine are live on the App Store, Google Play or the web, and one is a free app for Linux.
 
 ### Projects table
-Ten cards, in `tableCards`: the ten projects above with a short label each.
+Eleven cards, in `tableCards`: the eleven projects above with a short label each.
 
 ## 7. Contact section
 
 - **Heading:** Have something worth building?
 - **Intro:** Tell me about your idea, and let's explore how to bring it to life.
 - **Helper:** A few lines on what you're building, who it's for and when you'd like to launch is plenty.
-- **Project types:** Web application, Mobile app, Full-stack product, MVP, Not sure yet
+- **Project types:** Web app, Mobile app, Desktop app, Not sure yet
 - **Email:** mluqmangn@gmail.com
 - **Phone:** +92 3147551262
 - **Location:** Daska City, Pakistan (Remote · PKT, UTC+5)
@@ -311,7 +312,7 @@ Ten cards, in `tableCards`: the ten projects above with a short label each.
   },
   "primaryStack": ["React.js", "React Native", "Node.js", "Express.js", "MongoDB", "Next.js", "TypeScript", "Redux Toolkit", "Socket.io", "Firebase"],
   "employers": ["Contrive Solutions (2026-present)", "Adroid IT Solutions (2025-2026)", "AppCrates (2024-2025)", "Al-Salam Tech House (2023-2024)"],
-  "projects": ["Saleem Mosque Finder", "NexGen Tracker", "TFC Academy", "Chirpbyte", "Skip2Beat", "Kroolo", "Health In Mobile", "AlSalaam Tourism", "Primax Portal", "Ace Live"]
+  "projects": ["Saleem Mosque Finder", "NexGen Tracker", "TFC Academy", "Chirpbyte", "Skip2Beat", "Kroolo", "Health In Mobile", "AlSalaam Tourism", "Primax Portal", "Ace Live", "Frameo"]
 }
 ```
 
