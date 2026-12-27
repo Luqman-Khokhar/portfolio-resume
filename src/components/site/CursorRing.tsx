@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useMediaQuery } from "./primitives";
 
 /** A ring trailing the native cursor (kept visible). Swells over anything clickable. */

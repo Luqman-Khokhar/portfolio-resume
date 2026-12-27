@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { hero, identity } from "@/data/portfolio";
 import { entryShownFor, startsLate } from "@/lib/entryScreen";
 import { introSeen, markSymbolsWarm } from "@/lib/symbolsWarm";

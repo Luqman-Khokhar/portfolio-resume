@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "framer-motion";
+import { AnimatePresence, m as motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "framer-motion";
 import type { TableCard } from "@/data/portfolio";
 import { menuHeight, remScale } from "@/lib/scale";
 import { CardFace } from "./DeckCard";

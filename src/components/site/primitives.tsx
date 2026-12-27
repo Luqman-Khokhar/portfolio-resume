@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 
 export const EASE = [0.7, 0, 0.2, 1] as const;
 export const EASE_OUT = [0.19, 1, 0.22, 1] as const;

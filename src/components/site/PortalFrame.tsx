@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { portal } from "@/data/portfolio";
 import { createTornPaint, type TornPaint } from "@/lib/tornPaint";
 import { OrnateFrame } from "./OrnateFrame";

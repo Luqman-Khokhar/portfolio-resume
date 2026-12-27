@@ -1,5 +1,5 @@
 import { memo, type MutableRefObject } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import type { SkillProof, useSkillCards } from "./SkillCards";
 
 import type { At } from "./keyboardRows";

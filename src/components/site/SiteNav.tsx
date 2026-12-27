@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, m as motion, useScroll, useSpring } from "framer-motion";
 import { Download } from "lucide-react";
 import { identity, navCta, navItems } from "@/data/portfolio";
 import { startsLate } from "@/lib/entryScreen";
