@@ -1,3 +1,4 @@
+import { pageNow, type Page } from "./page";
 import { menuHeight } from "./scale";
 import { JUMP_EVENT } from "./smoothScroll";
 
@@ -11,6 +12,8 @@ const SETTLE = 400;
  */
 export function keepPlace() {
   let width = window.innerWidth;
+  /** Where the visitor was at the last scroll, on the page as it was then. */
+  let seen: { y: number; page: Page } | null = null;
   let place: { section: Element; share: number } | null = null;
   let until = 0;
   let frame = 0;
@@ -18,16 +21,17 @@ export function keepPlace() {
   const note = () => {
     // The page is still moving to its new size.
     if (frame || window.innerWidth !== width) return;
+    const y = window.scrollY;
+    place = null;
     // The top of the page stays the top.
-    if (window.scrollY < 1) {
-      place = null;
-      return;
-    }
-    const line = menuHeight();
+    seen = y < 1 ? null : { y, page: pageNow() };
+  };
+
+  /** Worked out only once the page gets another size: this runs on every scroll otherwise. */
+  const placeOf = ({ y, page }: NonNullable<typeof seen>) => {
     // Sections overlap: the last one that has reached the menu is the one on show.
-    const section = [...document.querySelectorAll("main > *")].reverse().find((s) => s.getBoundingClientRect().top <= line + 1);
-    const box = section?.getBoundingClientRect();
-    place = section && box ? { section, share: (line - box.top) / box.height } : null;
+    const on = [...page.sections].reverse().find((s) => s.top - y <= page.menu + 1);
+    return on ? { section: on.el, share: (page.menu + y - on.top) / on.height } : null;
   };
 
   const hold = () => {
@@ -40,6 +44,8 @@ export function keepPlace() {
     // Only the height: a phone's address bar or keyboard.
     if (window.innerWidth === width) return;
     width = window.innerWidth;
+    if (seen) place = placeOf(seen);
+    seen = null;
     if (!place || place.section.id === "services") return;
     until = performance.now() + SETTLE;
     cancelAnimationFrame(frame);
