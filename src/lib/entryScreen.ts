@@ -10,6 +10,14 @@ const SEAL_FADE_DELAY = 0.05;
 const SEAL_FADE_SECONDS = 0.3;
 const RISE_PERCENT = 20;
 
+// Taking longer than this to get going means a slow device or network.
+const LATE_MS = 1200;
+
+let late: boolean | null = null;
+
+/** True where there is no time left to prepare anything behind the entry screen without holding the hero up. Decided once, as React starts. */
+export const startsLate = () => (late ??= performance.now() > LATE_MS);
+
 let began = 0;
 
 /** How long the visitor has been looking at the entry screen. */
