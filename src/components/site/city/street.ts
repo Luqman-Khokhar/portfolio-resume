@@ -74,12 +74,13 @@ type Thing = [x: number, w: number, h: number, bottom: number, src: string];
 /** How long a lane is before it starts again. */
 const LANE = 2400;
 const u = (n: number) => `calc(var(--u)*${n})`;
-const spot = ([x, w, h, bottom, src]: Thing) => `<img alt="" src="${src}" style="margin:${u(bottom - h)} 0 0 ${u(x)};width:${u(w)}">`;
-const twice = (things: Thing[]) => [0, LANE].map((on) => things.map(([x, ...rest]) => spot([x + on, ...rest])).join("")).join("");
+const spot = ([x, w, h, bottom, src]: Thing) => `<img${x < LANE * 2 ? "" : ' class="ct-third"'} alt="" src="${src}" style="margin:${u(bottom - h)} 0 0 ${u(x)};width:${u(w)}">`;
+/** The third time is for very wide windows only: see city.css. */
+const repeat = (things: Thing[]) => [0, LANE, LANE * 2].map((on) => things.map(([x, ...rest]) => spot([x + on, ...rest])).join("")).join("");
 
 /** One lane is one long strip that slides past and starts again unseen, so the whole traffic is four moving layers. */
 const lane = (name: string, seconds: number, start: number, inside: string) => `<div class="ct-lane ${name}" style="--t:${seconds}s;animation-delay:${start}s">${inside}</div>`;
-const walkers = (people: [number, string][], bottom: number) => twice(people.map(([x, fill], i) => [x, 13.5, 33 + (i % 3) * 2, bottom, walker(fill)]));
+const walkers = (people: [number, string][], bottom: number) => repeat(people.map(([x, fill], i) => [x, 13.5, 33 + (i % 3) * 2, bottom, walker(fill)]));
 
 export const traffic = () => {
   const near = vehicles(true);
@@ -87,7 +88,7 @@ export const traffic = () => {
   return (
     lane("ct-walk", 62, -20, walkers([[90, paper], [380, honey], [640, brick], [668, shade], [1010, sky], [1330, paper], [1700, honey], [1980, brick], [2240, paper]], -3)) +
     lane("ct-walk ct-back", 54, -9, walkers([[210, shade], [520, paper], [860, honey], [1160, brick], [1188, paper], [1540, shade], [1850, sky], [2120, honey]], 2)) +
-    lane("", 19, -4, twice([[60, 104, 43, 31, far.taxi], [330, 98, 41, 31, far.white], [610, 172, 58, 31, far.bus], [1000, 104, 43, 31, far.taxi], [1270, 188, 73, 31, far.tracked], [1610, 104, 43, 31, far.taxi], [1860, 112, 52, 31, far.van], [2140, 98, 41, 31, far.blue]])) +
-    lane("ct-back ct-near", 15, -7, twice([[150, 112, 47, 64, near.taxi], [470, 106, 44, 64, near.red], [800, 112, 47, 64, near.taxi], [1060, 120, 55, 64, near.van], [1420, 112, 47, 64, near.taxi], [1700, 106, 44, 64, near.blue], [1960, 186, 63, 64, near.bus]]))
+    lane("", 19, -4, repeat([[60, 104, 43, 31, far.taxi], [330, 98, 41, 31, far.white], [610, 172, 58, 31, far.bus], [1000, 104, 43, 31, far.taxi], [1270, 188, 73, 31, far.tracked], [1610, 104, 43, 31, far.taxi], [1860, 112, 52, 31, far.van], [2140, 98, 41, 31, far.blue]])) +
+    lane("ct-back ct-near", 15, -7, repeat([[150, 112, 47, 64, near.taxi], [470, 106, 44, 64, near.red], [800, 112, 47, 64, near.taxi], [1060, 120, 55, 64, near.van], [1420, 112, 47, 64, near.taxi], [1700, 106, 44, 64, near.blue], [1960, 186, 63, 64, near.bus]]))
   );
 };

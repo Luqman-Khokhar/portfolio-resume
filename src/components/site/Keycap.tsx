@@ -49,7 +49,7 @@ export function Keycap({ proof, label, delay, compact, shown, pressed, dimmed, f
 
   return (
     <motion.li
-      className={`flex min-w-[5.5rem] ${compact ? "" : "lg:min-w-0"}`}
+      className={`flex min-w-[5.5rem] ${compact ? "" : "xl:min-w-0"}`}
       style={{ flexGrow: Math.max(5, proof.name.length), flexBasis: 0 }}
       variants={variants}
       initial={reduce ? false : "off"}
@@ -63,7 +63,7 @@ export function Keycap({ proof, label, delay, compact, shown, pressed, dimmed, f
         aria-label={label}
         data-dim={dimmed ? true : undefined}
         className={`keycap relative flex w-full items-center justify-center rounded-xl px-3 py-1.5 text-center font-medium leading-tight [text-wrap:balance] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-honey ${
-          compact ? "min-h-[clamp(2.75rem,7.5svh,4.25rem)] text-[0.875rem] [@media(max-height:480px)]:min-h-9" : "min-h-[3.25rem] text-[clamp(0.8125rem,1.15vw,1.0625rem)]"
+          compact ? "min-h-[clamp(2.75rem,7.5svh,4.25rem)] text-[0.875rem] [@media(max-height:480px)]:min-h-10" : "min-h-[3.25rem] text-[clamp(0.8125rem,1.15vw,1.0625rem)]"
         }`}
         {...proofProps}
         onPointerEnter={both((e: ReactPointerEvent<HTMLButtonElement>) => e.pointerType === "mouse" && onHover(true), proofProps?.onPointerEnter)}

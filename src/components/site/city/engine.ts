@@ -1,3 +1,4 @@
+import { menuHeight } from "@/lib/scale";
 import { after, placeOf, type Place } from "./places";
 import { isBack, PLOTS, WIDTH, type Plot } from "./plan";
 
@@ -129,7 +130,7 @@ export class Engine {
    */
   private watchLanding = () => {
     this.landing?.disconnect();
-    const menu = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--menu"));
+    const menu = menuHeight();
     this.landing = new IntersectionObserver(
       ([e]) => {
         this.landed = e.isIntersecting;

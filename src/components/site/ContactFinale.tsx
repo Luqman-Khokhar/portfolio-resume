@@ -5,14 +5,14 @@ import { ContactForm } from "./ContactForm";
 import { Crest } from "./Crest";
 import { Reveal, RiseText, Roll, useClock } from "./primitives";
 
-const ROW = "group flex min-h-14 items-center justify-between gap-4 border-b border-paper/20 py-3 transition-colors hover:border-honey focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey";
+const ROW = "group flex max-[339px]:flex-wrap min-h-14 items-center justify-between gap-4 border-b border-paper/20 py-3 transition-colors hover:border-honey focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey";
 
 function InfoRow({ label, value, note, href, external }: { label: string; value: string; note?: string; href?: string; external?: boolean }) {
   const body = (
     <>
       <span className="eyebrow shrink-0 text-paper/70">{label}</span>
-      <span className="flex min-w-0 flex-col items-end text-right">
-        <span className="flex min-w-0 items-center gap-2 break-words text-base font-medium sm:text-lg">
+      <span className="ml-auto flex min-w-0 flex-col items-end text-right">
+        <span className="flex min-w-0 items-center gap-2 [overflow-wrap:anywhere] text-base font-medium sm:text-lg">
           {value}
           {href && <ArrowUpRight className="h-4 w-4 shrink-0 text-honey transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />}
         </span>
@@ -34,8 +34,8 @@ export function ContactFinale() {
             <RiseText text={contact.heading} rollLetters />
           </h2>
 
-          <div className="mt-12 grid gap-14 md:mt-16 md:grid-cols-12 md:gap-10">
-            <Reveal className="md:col-span-5">
+          <div className="mt-12 grid gap-14 md:mt-16 md:grid-cols-2 md:gap-10 lg:grid-cols-12">
+            <Reveal className="min-w-0 lg:col-span-5">
               <p className="text-xl leading-relaxed md:text-2xl">{contact.intro}</p>
               <p className="mt-4 leading-relaxed text-paper/80">{contact.helper}</p>
               <div className="mt-10 border-t border-paper/20">
@@ -48,7 +48,7 @@ export function ContactFinale() {
               </div>
             </Reveal>
 
-            <Reveal className="md:col-span-6 md:col-start-7" delay={0.1}>
+            <Reveal className="min-w-0 lg:col-span-6 lg:col-start-7" delay={0.1}>
               <ContactForm />
             </Reveal>
           </div>

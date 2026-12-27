@@ -14,35 +14,39 @@ function measure(text: string): number {
   return ctx.measureText(text).width;
 }
 
-/** Font size that spans the box exactly, and the box height the width/height ratio asks for. */
-function useFit(text: string, ratio: number) {
+/** Font size that spans the box exactly, and the height of the letters: the box is `MASK` tall where they are `LINE`. */
+function useFit(text: string, onFit: (height: number) => void) {
   const ref = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ size: 0, height: 0 });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () => setFit({ size: (el.clientWidth / measure(text)) * 100, height: el.clientWidth / ratio });
+    const update = () => {
+      const height = (el.clientHeight * LINE) / MASK;
+      setFit({ size: (el.clientWidth / measure(text)) * 100, height });
+      onFit(height);
+    };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     document.fonts?.ready.then(update);
     return () => ro.disconnect();
-  }, [text, ratio]);
+  }, [text, onFit]);
   return { ref, ...fit };
 }
 
 interface EchoTitleProps {
   text: string;
   ready: boolean;
-  /** Width over height of the title: lower stretches the letters taller. */
-  ratio: number;
+  /** Told how tall the letters are, each time the box changes. */
+  onFit: (height: number) => void;
   /** One hollow copy per entry, moved by its own scroll-driven offset. */
   echoes: { y: MotionValue<number>; opacity: MotionValue<number> }[];
 }
 
-/** One line of display type stretched to fill a poster-sized box, with hollow copies that fall away behind it. */
-export function EchoTitle({ text, ready, ratio, echoes }: EchoTitleProps) {
-  const { ref, size, height } = useFit(text, ratio);
+/** One line of display type stretched to fill its box both ways, with hollow copies that fall away behind it. */
+export function EchoTitle({ text, ready, onFit, echoes }: EchoTitleProps) {
+  const { ref, size, height } = useFit(text, onFit);
   const reduce = useReducedMotion();
   const line = {
     fontSize: size,
@@ -52,7 +56,7 @@ export function EchoTitle({ text, ready, ratio, echoes }: EchoTitleProps) {
     transformOrigin: "top",
   };
   return (
-    <div ref={ref} className="relative w-full" style={{ height }}>
+    <div ref={ref} className="absolute inset-0">
       {!reduce && echoes.map((echo, i) => (
         <motion.div key={i} className="absolute inset-x-0 top-0" style={{ y: echo.y, opacity: echo.opacity }}>
           <div className="title-outline flex justify-center whitespace-pre font-display font-bold" style={line}>{text}</div>

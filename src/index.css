@@ -140,6 +140,13 @@ All colors MUST be HSL.
     display: none;
   }
 
+  /* Large monitors: every rem grows with the window, so the page keeps its proportions instead of becoming a strip in the middle. The visitor's own font size stays the smallest. */
+  @media (min-width: 1760px) {
+    html {
+      font-size: max(100%, min(0.87vw, 1.85vh));
+    }
+  }
+
   ::selection {
     background: hsl(var(--honey));
     color: hsl(var(--ink));
@@ -260,8 +267,11 @@ a:focus-visible > .roll > span:last-child, button:focus-visible > .roll > span:l
 
 /* Every section arrives as a sheet over the last one; the project detail uses the same edge. */
 /* Services (notbuilt/): its scroll length is fixed before the scene loads, so the page never jumps. Work starts underneath its last screen. */
-:root { --menu: 88px; }
-@media (min-width: 768px) { :root { --menu: 96px; } }
+/* --menu is the space above the crest, the crest and half a rem below it. Always in rem: src/lib/scale.ts reads it. */
+:root { --menu: 5.5rem; --crest: 4rem; --menu-top: 1rem; }
+@media (min-width: 768px) { :root { --menu: 6rem; --menu-top: 1.5rem; } }
+/* Short windows, such as a phone on its side: a lower menu leaves room for the page. */
+@media (max-height: 540px) and (min-width: 480px) { :root { --menu: 3.75rem; --crest: 2.75rem; --menu-top: 0.5rem; } }
 /* A link to it lands on the plain page's first line, just before the build starts. */
 .nb-track { height: calc(660vh - var(--menu)); height: calc(560svh + 100lvh - var(--menu)); scroll-margin-top: calc(var(--menu) - 1.5rem); }
 /* If the scene cannot load, its text stands there as a normal section. The padding is the part that Work slides under. */

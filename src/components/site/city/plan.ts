@@ -48,14 +48,26 @@ export const chance = (a: number, b: number, c: number) => {
   return v - Math.floor(v);
 };
 
-/** The far skyline runs on past both edges of the drawing, for wide windows. */
+/**
+ * The far skyline runs on past both edges of the drawing, for wide windows. What stands outside LAYER, here and in the lists below,
+ * is only seen in windows more than twice as wide as they are high: see skyline.css.
+ */
 export const FAR = (() => {
   const all: Box[] = [];
-  for (let x = -500, i = 0; x < 2100; i++) {
-    const w = 44 + chance(i, 1, 3) * 52;
-    const y = Math.round(350 - (1 - Math.min(1, Math.abs(x - 860) / 1000)) * 150 + chance(i, 2, 5) * 110);
+  const widthOf = (i: number) => 44 + chance(i, 1, 3) * 52;
+  const add = (x: number, w: number) => {
+    const y = Math.round(350 - (1 - Math.min(1, Math.abs(x - 860) / 1000)) * 150 + chance(all.length, 2, 5) * 110);
     all.push([Math.round(x), y, Math.round(w), GROUND - y]);
+  };
+  for (let x = -500; x < 3000; ) {
+    const w = widthOf(all.length);
+    add(x, w);
     x += w;
+  }
+  for (let x = -500; x > -1400; ) {
+    const w = widthOf(all.length);
+    x -= w;
+    add(x, w);
   }
   return all;
 })();
@@ -65,10 +77,14 @@ export const farShape =
   "M150 300h10v-38h10v-30h8l8.5-22v-38h3v38l8.5 22h8v30h10v38h10V780h-76z";
 
 type Slab = [x: number, y: number, w: number];
-export const MIDS: Slab[] = [[-480, 350, 120], [-346, 262, 104], [-228, 380, 120], [-96, 318, 92], [8, 292, 86], [112, 356, 96], [228, 330, 60], [430, 400, 50], [632, 300, 46], [934, 280, 52], [1132, 330, 52], [1330, 300, 46], [1560, 250, 104], [1682, 340, 112], [1812, 232, 108], [1936, 360, 120], [2064, 300, 60]];
-export const LOWS: Slab[] = [[-470, 560, 150], [-306, 500, 130], [-160, 590, 140], [1626, 570, 130], [1772, 510, 140], [1928, 580, 170]];
+export const MIDS: Slab[] = [[-480, 350, 120], [-346, 262, 104], [-228, 380, 120], [-96, 318, 92], [8, 292, 86], [112, 356, 96], [228, 330, 60], [430, 400, 50], [632, 300, 46], [934, 280, 52], [1132, 330, 52], [1330, 300, 46], [1560, 250, 104], [1682, 340, 112], [1812, 232, 108], [1936, 360, 120], [2064, 300, 60],
+  [2190, 330, 110], [2318, 250, 104], [2440, 370, 118], [2572, 300, 90], [2690, 240, 108], [2820, 350, 112], [2950, 290, 90],
+  [-610, 300, 108], [-738, 360, 112], [-850, 240, 92], [-980, 340, 110], [-1104, 290, 96], [-1240, 370, 120], [-1370, 260, 110]];
+export const LOWS: Slab[] = [[-470, 560, 150], [-306, 500, 130], [-160, 590, 140], [1626, 570, 130], [1772, 510, 140], [1928, 580, 170],
+  [2130, 520, 130], [2280, 580, 150], [2450, 510, 130], [2600, 570, 150], [2770, 530, 130], [2920, 590, 150],
+  [-624, 520, 130], [-794, 580, 150], [-950, 510, 130], [-1120, 570, 150], [-1290, 530, 130], [-1440, 590, 130]];
 export const slabs = (all: Slab[], edge: number) => all.map(([x, y, w]) => `M${x - 4} ${y - edge}h${w + 8}v${edge}h-4l16 8V${GROUND}H${x}V${y}h-4z`).join("");
 
-export const STARS: [x: number, y: number, r: number][] = [[560, 20, 1.8], [760, -40, 1.5], [980, 40, 1.6], [1120, 30, 1.8], [1350, 70, 1.6], [1420, -20, 1.8], [1540, 90, 1.7], [1590, 20, 1.5], [690, -150, 1.6], [1480, -130, 1.7], [1230, -90, 1.6], [900, -120, 1.7], [-120, 60, 1.7], [-300, -40, 1.6], [1720, 60, 1.7], [1900, -60, 1.8]];
+export const STARS: [x: number, y: number, r: number][] = [[560, 20, 1.8], [760, -40, 1.5], [980, 40, 1.6], [1120, 30, 1.8], [1350, 70, 1.6], [1420, -20, 1.8], [1540, 90, 1.7], [1590, 20, 1.5], [690, -150, 1.6], [1480, -130, 1.7], [1230, -90, 1.6], [900, -120, 1.7], [-120, 60, 1.7], [-300, -40, 1.6], [1720, 60, 1.7], [1900, -60, 1.8], [2250, 40, 1.7], [2520, -30, 1.6], [2800, 60, 1.8], [-700, 20, 1.7], [-980, -40, 1.6], [-1240, 50, 1.7]];
 /** The layers reach past the drawing: this is their part of it. */
 export const LAYER = "-500 -400 2600 1268";
