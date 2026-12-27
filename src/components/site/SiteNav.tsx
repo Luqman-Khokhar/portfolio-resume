@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Download } from "lucide-react";
 import { identity, navCta, navItems } from "@/data/portfolio";
 import { pageNow } from "@/lib/page";
 import { goToAnchor } from "@/lib/smoothScroll";
 import { Crest } from "./Crest";
-import MenuDrawer from "./MenuDrawer";
 import { RawNav } from "./notbuilt/RawNav";
 import { HOVER_FINE, MENU_ID, NAV_TONE_EVENT } from "./primitives";
+
+type Drawer = typeof import("./MenuDrawer").default;
+// The menu is fetched ahead, once the hero has arrived, so that it is there when somebody presses the button.
+const DRAWER_AFTER_MS = 2500;
 
 function useActiveSection() {
   const [active, setActive] = useState("#home");
@@ -89,16 +92,38 @@ export function SiteNav() {
   const active = useActiveSection();
   const barRef = useRef<HTMLDivElement>(null);
   const { over: overLight, scrolled } = useNavBacking(barRef);
-  const [open, setOpen] = useState(false);
+  const [wanted, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const [Drawer, setDrawer] = useState<Drawer>();
+  // Pressed before the menu has arrived: nothing changes until it can really open.
+  const open = wanted && !!Drawer;
   const { scrollYProgress } = useScroll();
   const bar = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
 
+  const fetchDrawer = useCallback(
+    () =>
+      import("./MenuDrawer").then(
+        (file) => setDrawer(() => file.default),
+        // No connection: the button stays a button.
+        () => setOpen(false)
+      ),
+    []
+  );
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (toggle.current?.offsetParent) void fetchDrawer();
+    }, DRAWER_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [fetchDrawer]);
+  useEffect(() => {
+    if (wanted) void fetchDrawer();
+  }, [wanted, fetchDrawer]);
+
   const go = (e: React.MouseEvent, href: string) => {
+    setOpen(false);
     // Wait for the menu's scroll lock to release before moving the page.
     if (open) {
       e.preventDefault();
-      setOpen(false);
       window.setTimeout(() => goToAnchor({ preventDefault: () => undefined }, href), 340);
     } else goToAnchor(e, href);
   };
@@ -155,7 +180,9 @@ export function SiteNav() {
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={MENU_ID}
+            onPointerDown={() => void fetchDrawer()}
             onClick={() => setOpen(!open)}
+            onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
             data-nav-toggle data-raw="menu" aria-label={open ? "Close menu" : "Open menu"} className="group pointer-events-auto flex h-12 w-12 items-center justify-end rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current lg:hidden">
             {/* SVG bars antialias instead of snapping to device pixels, so browser zoom cannot leave one thinner. */}
             <svg aria-hidden="true" viewBox="0 0 32 14" className="h-3.5 w-8 overflow-visible fill-current">
@@ -164,7 +191,7 @@ export function SiteNav() {
             </svg>
           </button>
         <AnimatePresence>
-          {open && <MenuDrawer key="menu" active={active} toggle={toggle} onGo={go} onClose={() => setOpen(false)} />}
+          {open && Drawer && <Drawer key="menu" active={active} toggle={toggle} onGo={go} onClose={() => setOpen(false)} />}
         </AnimatePresence>
         </div>
         <RawNav bar={barRef} hidden={open} onGo={go} onMenu={() => setOpen(true)} />
