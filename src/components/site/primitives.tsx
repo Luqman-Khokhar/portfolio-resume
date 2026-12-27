@@ -7,6 +7,10 @@ export const EASE_WIPE = [0.76, 0, 0.24, 1] as const;
 // Starts from rest and settles slowly: for things arriving while something else is still moving.
 export const EASE_SOFT = [0.33, 0, 0.15, 1] as const;
 
+/** Only where a mouse can really hover. */
+export const HOVER_FINE = "[@media(hover:hover)_and_(pointer:fine)]";
+export const MENU_ID = "site-menu";
+
 export function useMediaQuery(query: string): boolean {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
