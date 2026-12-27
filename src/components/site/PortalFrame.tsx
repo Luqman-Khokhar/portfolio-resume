@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { portal } from "@/data/portfolio";
-import { createTornPaint } from "@/lib/tornPaint";
+import { createTornPaint, type TornPaint } from "@/lib/tornPaint";
 import { OrnateFrame } from "./OrnateFrame";
 import { menuHeight, remScale } from "@/lib/scale";
 import { NAV_TONE_EVENT } from "./primitives";
@@ -21,6 +21,8 @@ const BORDER_Y = 15 / 500;
 // Past the screen edge, so the notched corners are gone by the time the scene unpins.
 const COVER_MARGIN = 1.3;
 const PAINT_REACH = 0.55;
+// Starting WebGL costs time, so it waits until the hero has arrived, or until the scene is on the screen if that comes first.
+const WARM_AFTER_MS = 3600;
 
 const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -45,12 +47,13 @@ function FadingWord({ word, index, total, progress }: { word: string; index: num
   return <motion.span style={{ opacity }}>{word} </motion.span>;
 }
 
-function ScrollPortal() {
+function ScrollPortal({ ready }: { ready: boolean }) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cover = useRef(8);
+  const warm = useRef<() => void>();
   const { scrollYProgress: p } = useScroll({ target: section, offset: ["start start", "end end"] });
 
   const scale = useTransform(p, (v) => Math.pow(cover.current, easeInOut(clamp01((v - ZOOM[0]) / (ZOOM[1] - ZOOM[0])))));
@@ -64,7 +67,12 @@ function ScrollPortal() {
     const frameEl = frame.current;
     const canvasEl = canvas.current;
     if (!stageEl || !frameEl || !canvasEl) return;
-    const paint = createTornPaint(canvasEl, tokenRgb("--paper"));
+    /** Undefined until somebody comes near, null where WebGL2 does not work. */
+    let paint: TornPaint | null | undefined;
+    const start = () => {
+      if (paint === undefined) paint = createTornPaint(canvasEl, tokenRgb("--paper"));
+    };
+    warm.current = start;
 
     // Where the nav marks sit, from the top corner of the screen.
     let mark = { x: 0, y: 0 };
@@ -89,7 +97,7 @@ function ScrollPortal() {
       sectionEl.dataset.navTone = tone;
       window.dispatchEvent(new Event(NAV_TONE_EVENT));
     };
-    /** Runs while there is a torn edge to move. Once the paint covers the screen it sleeps until the page scrolls. */
+    /** Runs while there is a torn edge to move. Before the paint starts and once it covers the screen it sleeps until the page scrolls. */
     const tick = (now: number) => {
       raf = 0;
       if (!paint) return;
@@ -136,6 +144,7 @@ function ScrollPortal() {
       onScreen = entry.isIntersecting;
       // The arrow only moves where somebody can see it: see .cue-nudge.
       stageEl.toggleAttribute("data-on-screen", onScreen);
+      if (onScreen) start();
       wake();
       // Right below the screen counts as on it, and that is where the scene stands when the page opens: hence one pixel less.
     }, { rootMargin: "-1px 0px" });
@@ -147,12 +156,19 @@ function ScrollPortal() {
 
     return () => {
       cancelAnimationFrame(raf);
+      warm.current = undefined;
       unfollow();
       seen.disconnect();
       resized.disconnect();
       paint?.dispose();
     };
   }, [p]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setTimeout(() => warm.current?.(), WARM_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
 
   return (
     <section ref={section} aria-label={portal.headline} className="relative h-[260svh] bg-ink">
@@ -186,9 +202,9 @@ function ScrollPortal() {
 }
 
 /** Scene between hero and About: a framed line, then torn paper spreading until the frame fills the screen. */
-export function PortalFrame() {
+export function PortalFrame({ ready }: { ready: boolean }) {
   const reduce = useReducedMotion();
-  if (!reduce) return <ScrollPortal />;
+  if (!reduce) return <ScrollPortal ready={ready} />;
   return (
     <section className="grid place-items-center bg-ink px-5 py-24">
       <div className={FRAME_SIZE}>

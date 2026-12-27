@@ -33,7 +33,7 @@ const Index = () => {
       <SiteNav />
       <main>
         <HeroStage ready={ready} />
-        <PortalFrame />
+        <PortalFrame ready={ready} />
         <AboutSection />
         <ServicesSection ready={ready} />
         <WorkSection />
