@@ -43,8 +43,8 @@ export const Roll = ({ children }: { children: string }) => (
   </span>
 );
 
-/** Heading letters rising out of a mask once in view. */
-export function RiseText({ text, className = "", delay = 0 }: { text: string; className?: string; delay?: number }) {
+/** Heading letters rising out of a mask once in view. `rollLetters` makes each one roll over to a honey copy under the pointer. */
+export function RiseText({ text, className = "", delay = 0, rollLetters = false }: { text: string; className?: string; delay?: number; rollLetters?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
   const reduce = useReducedMotion();
@@ -55,12 +55,12 @@ export function RiseText({ text, className = "", delay = 0 }: { text: string; cl
           {word.split("").map((ch, i) => (
             <motion.span
               key={i}
-              className="inline-block"
+              className={rollLetters ? "roll-letter inline-block" : "inline-block"}
               initial={reduce ? false : { y: "115%" }}
               animate={inView ? { y: 0 } : undefined}
               transition={{ duration: 0.9, delay: delay + (w * 3 + i) * 0.025, ease: EASE }}
             >
-              {ch}
+              {rollLetters ? <span data-letter={ch}>{ch}</span> : ch}
             </motion.span>
           ))}
           {w < words.length - 1 ? <span className="inline-block">&nbsp;</span> : null}
