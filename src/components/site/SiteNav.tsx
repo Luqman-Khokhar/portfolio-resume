@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, type Variants } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
 import { identity, navCta, navItems } from "@/data/portfolio";
+import { pageNow } from "@/lib/page";
 import { goToAnchor } from "@/lib/smoothScroll";
 import { Crest } from "./Crest";
 import { RawNav } from "./notbuilt/RawNav";
@@ -17,10 +18,11 @@ function useActiveSection() {
   const [active, setActive] = useState("#home");
   useEffect(() => {
     const onScroll = () => {
-      const mid = window.innerHeight * 0.45;
+      const mid = window.scrollY + window.innerHeight * 0.45;
+      const { sections } = pageNow();
       for (const item of [...navItems].reverse()) {
-        const el = document.querySelector(item.href);
-        if (el && el.getBoundingClientRect().top <= mid) {
+        const at = sections.find(({ el }) => `#${el.id}` === item.href);
+        if (at && at.top <= mid) {
           setActive(item.href);
           return;
         }
