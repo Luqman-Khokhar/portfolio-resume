@@ -49,23 +49,40 @@ const toneAt = (x: number, y: number, skip: Element | null): boolean => {
   return false;
 };
 
+/** Finding what is painted behind the bar is slow, so while the page scrolls it is asked no more often than this. The colours fade for longer than that. */
+const TONE_EVERY_MS = 100;
+
 /** Tone behind the bar (honey would wash out on light) and whether the page has scrolled off the top. */
 function useNavBacking(bar: React.RefObject<HTMLElement>) {
   const [state, setState] = useState({ over: false, scrolled: false });
   useEffect(() => {
+    let last = 0;
+    let later = 0;
     const check = () => {
+      window.clearTimeout(later);
+      later = 0;
+      last = performance.now();
       const box = bar.current?.getBoundingClientRect();
       const y = box ? box.top + box.height / 2 : 48;
       const over = toneAt(window.innerWidth / 2, y, bar.current);
       const scrolled = window.scrollY > 40;
       setState((prev) => (prev.over === over && prev.scrolled === scrolled ? prev : { over, scrolled }));
     };
+    const onScroll = () => {
+      const scrolled = window.scrollY > 40;
+      setState((prev) => (prev.scrolled === scrolled ? prev : { ...prev, scrolled }));
+      if (later) return;
+      const left = TONE_EVERY_MS - (performance.now() - last);
+      if (left <= 0) check();
+      else later = window.setTimeout(check, left);
+    };
     check();
-    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", check);
     window.addEventListener(NAV_TONE_EVENT, check);
     return () => {
-      window.removeEventListener("scroll", check);
+      window.clearTimeout(later);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", check);
       window.removeEventListener(NAV_TONE_EVENT, check);
     };
