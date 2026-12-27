@@ -89,7 +89,7 @@ function ScrollPortal() {
     };
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (!paint) return;
+      if (!paint?.ready()) return;
       const grown = clamp01((p.get() - PAINT[0]) / (PAINT[1] - PAINT[0]));
       const spread = (grown * grown * Math.hypot(stageEl.offsetWidth, stageEl.offsetHeight)) / PAINT_REACH;
       if (spread < 0.5) {
