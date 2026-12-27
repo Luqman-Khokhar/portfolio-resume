@@ -8,9 +8,22 @@ import { Crest } from "./Crest";
 import { RawNav } from "./notbuilt/RawNav";
 import { HOVER_FINE, MENU_ID, NAV_TONE_EVENT } from "./primitives";
 
-type Drawer = typeof import("./MenuDrawer").default;
+type DrawerFile = typeof import("./MenuDrawer");
+type Drawer = DrawerFile["default"];
 // The menu is fetched ahead, once the hero has arrived, so that it is there when somebody presses the button.
 const DRAWER_AFTER_MS = 2500;
+
+let drawerFile: Promise<DrawerFile> | undefined;
+let nextTry = "";
+
+/** Fetches the menu once. A browser remembers a file that failed and does not ask again, so every further try gets an address of its own. */
+const loadDrawer = () =>
+  (drawerFile ??= (nextTry ? (import(/* @vite-ignore */ nextTry) as Promise<DrawerFile>) : import("./MenuDrawer")).catch((error) => {
+    drawerFile = undefined;
+    const address = String(error).match(/https?:[^\s?]+\.js/)?.[0];
+    if (address) nextTry = `${address}?${Date.now()}`;
+    throw error;
+  }));
 
 function useActiveSection() {
   const [active, setActive] = useState("#home");
@@ -102,9 +115,9 @@ export function SiteNav() {
 
   const fetchDrawer = useCallback(
     () =>
-      import("./MenuDrawer").then(
+      loadDrawer().then(
         (file) => setDrawer(() => file.default),
-        // No connection: the button stays a button.
+        // No connection: the button stays a button, and the next press tries again.
         () => setOpen(false)
       ),
     []
