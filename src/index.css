@@ -224,6 +224,13 @@ a:focus-visible > .roll > span:first-child, button:focus-visible > .roll > span:
 a:hover > .roll > span:last-child, button:hover > .roll > span:last-child,
 a:focus-visible > .roll > span:last-child, button:focus-visible > .roll > span:last-child { transform: translateY(0); }
 
+/* The same roll, one heading letter at a time. Quick in and slow out, so a sweep of the pointer leaves a trail. The word's mask hides the copy. */
+.roll-letter > span { position: relative; display: block; transition: transform 0.7s cubic-bezier(0.7, 0, 0.2, 1); }
+.roll-letter > span::after { content: attr(data-letter); position: absolute; left: 0; top: 115%; color: hsl(var(--honey)); }
+@media (hover: hover) and (pointer: fine) {
+  .roll-letter:hover > span { transform: translateY(-115%); transition-duration: 0.3s; transition-timing-function: cubic-bezier(0.19, 1, 0.22, 1); }
+}
+
 /* A card too narrow for its note drops it. */
 @container (max-width: 9.5rem) {
   .deck-note { display: none !important; }
@@ -360,5 +367,5 @@ a:focus-visible > .roll > span:last-child, button:focus-visible > .roll > span:l
   .seal-stroke { animation: none; stroke-dashoffset: 0; }
   .seal-breathe { animation: none; }
   .screen-deepen { animation: none; }
-  .roll > span { transition: none; }
+  .roll > span, .roll-letter > span { transition: none; }
 }

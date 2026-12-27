@@ -600,7 +600,7 @@ export const cardsUsing = (skill: string): TableCard[] =>
   });
 
 export const contact = {
-  heading: "Have something worth building?",
+  heading: "Let's Build",
   intro: "Tell me about your idea, and let's explore how to bring it to life.",
   helper: "A few lines on what you're building, who it's for and when you'd like to launch is plenty.",
   projectTypes: ["Web app", "Mobile app", "Desktop app", "Not sure yet"],

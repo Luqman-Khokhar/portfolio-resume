@@ -31,7 +31,7 @@ export function ContactFinale() {
       <section id="contact" className="sheet-edge relative -mt-10 bg-ink-deep pt-24 md:-mt-16 md:pt-32">
         <div className="mx-auto max-w-[100rem] px-4 sm:px-6">
           <h2 className="max-w-[18ch] font-display text-[clamp(2.5rem,10.5vw,3.75rem)] font-bold leading-[0.95] text-paper md:max-w-none md:text-[clamp(4rem,7.6vw,8rem)]">
-            <RiseText text={contact.heading} />
+            <RiseText text={contact.heading} rollLetters />
           </h2>
 
           <div className="mt-12 grid gap-14 md:mt-16 md:grid-cols-12 md:gap-10">

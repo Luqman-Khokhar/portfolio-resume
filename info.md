@@ -320,7 +320,7 @@ Eleven cards, in `tableCards`: the eleven projects above with a short label each
 
 ## 7. Contact section
 
-- **Heading:** Have something worth building?
+- **Heading:** Let's Build
 - **Intro:** Tell me about your idea, and let's explore how to bring it to life.
 - **Helper:** A few lines on what you're building, who it's for and when you'd like to launch is plenty.
 - **Project types:** Web app, Mobile app, Desktop app, Not sure yet
