@@ -183,7 +183,7 @@ export function SkillCards({ open, left, top, cardWidth }: SkillCardsProps) {
               exit={reduce ? undefined : { y: 20, opacity: 0, transition: { duration: 0.15, ease: EASE_OUT } }}
               transition={{ duration: 0.3, delay: i * 0.04, ease: EASE_OUT }}
             >
-              <CardFace card={card} />
+              <CardFace card={card} width={cardWidth} />
             </motion.div>
           );
         })}
