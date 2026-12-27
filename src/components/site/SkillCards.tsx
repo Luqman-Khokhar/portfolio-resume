@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "framer-motion";
+import { AnimatePresence, m as motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "framer-motion";
 import type { TableCard } from "@/data/portfolio";
 import { menuHeight, remScale } from "@/lib/scale";
 import { CardFace } from "./DeckCard";
@@ -183,7 +183,7 @@ export function SkillCards({ open, left, top, cardWidth }: SkillCardsProps) {
               exit={reduce ? undefined : { y: 20, opacity: 0, transition: { duration: 0.15, ease: EASE_OUT } }}
               transition={{ duration: 0.3, delay: i * 0.04, ease: EASE_OUT }}
             >
-              <CardFace card={card} />
+              <CardFace card={card} width={cardWidth} />
             </motion.div>
           );
         })}

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { RiseText, useMediaQuery } from "./primitives";
 import { SkillCards, useSkillCards } from "./SkillCards";
-import { Keycap, type Ripple } from "./Keycap";
+import { Keycap, type KeyActions } from "./Keycap";
 import { ROWS, labelFor, same, shippedIn, type At } from "./keyboardRows";
 
 const RIPPLE_STEP_MS = 35;
@@ -21,7 +21,7 @@ export function SkillsKeyboard() {
   const [hot, setHot] = useState<At | null>(null);
   const [focus, setFocus] = useState<At>({ row: 0, col: 0 });
   const [row, setRow] = useState(0);
-  const [ripples, setRipples] = useState<Record<number, Ripple & { col: number }>>({});
+  const [ripples, setRipples] = useState<Record<number, { id: number; col: number }>>({});
   const [said, setSaid] = useState("");
   const keys = useRef(new Map<string, HTMLButtonElement>());
   const { open: fan, propsFor, left, top, cardWidth } = useSkillCards();
@@ -45,9 +45,21 @@ export function SkillsKeyboard() {
     setPressed(at);
     setFocus(at);
     setRow(at.row);
-    setRipples((r) => ({ ...r, [at.row]: { id: (r[at.row]?.id ?? 0) + 1, delay: 0, col: at.col } }));
+    setRipples((r) => ({ ...r, [at.row]: { id: (r[at.row]?.id ?? 0) + 1, col: at.col } }));
     const shipped = shippedIn(proof);
     setSaid(`${proof.name}. ${ROWS[at.row].category}.${shipped ? ` Shipped in ${shipped}.` : ""}`);
+  };
+
+  const actions = useRef<KeyActions>(null!);
+  actions.current = {
+    press,
+    hover: setHot,
+    focus: setFocus,
+    register: ({ row: r, col }, el) => {
+      if (el) keys.current.set(`${r}-${col}`, el);
+      else keys.current.delete(`${r}-${col}`);
+    },
+    propsFor,
   };
 
   // In compact mode the target row may be hidden until this render lands, so focus it on the next frame.
@@ -92,6 +104,8 @@ export function SkillsKeyboard() {
         return (
           <Keycap
             key={p.name}
+            row={r}
+            col={c}
             proof={p}
             label={labelFor(p)}
             delay={compact ? c * 0.03 : r * 0.07 + c * 0.02}
@@ -100,15 +114,10 @@ export function SkillsKeyboard() {
             pressed={same(pressed, at)}
             dimmed={!!hot && !same(hot, at)}
             focusable={same(focus, at)}
-            ripple={ripple ? { id: ripple.id, delay: Math.abs(c - ripple.col) * RIPPLE_STEP_MS } : null}
-            proofProps={p.cards.length ? propsFor(p) : undefined}
-            buttonRef={(el) => {
-              if (el) keys.current.set(`${r}-${c}`, el);
-              else keys.current.delete(`${r}-${c}`);
-            }}
-            onPress={() => press(at)}
-            onHover={(on) => setHot(on ? at : null)}
-            onFocusKey={() => setFocus(at)}
+            rippleId={ripple?.id ?? 0}
+            rippleDelay={ripple ? Math.abs(c - ripple.col) * RIPPLE_STEP_MS : 0}
+            open={fan?.name === p.name}
+            actions={actions}
           />
         );
       })}

@@ -25,7 +25,7 @@ function InfoRow({ label, value, note, href, external }: { label: string; value:
 }
 
 export function ContactFinale() {
-  const time = useClock(identity.timeZone);
+  const time = useClock(identity.utcOffset);
   return (
     <>
       <section id="contact" className="sheet-edge relative -mt-10 bg-ink-deep pt-24 md:-mt-16 md:pt-32">

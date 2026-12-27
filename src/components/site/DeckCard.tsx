@@ -24,7 +24,7 @@ function Stock({ fill, foil, double = false }: { fill: string; foil: string; dou
 }
 
 /** The printed face of a card. Fills its parent, which sets the size. A project shows its cover and platform; a stat card shows its figure. */
-export function CardFace({ card, focused = false }: { card: TableCard; focused?: boolean }) {
+export function CardFace({ card, width, focused = false }: { card: TableCard; width: number; focused?: boolean }) {
   const { cover, platform } = card.sheet;
 
   if (!cover) {
@@ -45,7 +45,8 @@ export function CardFace({ card, focused = false }: { card: TableCard; focused?:
     <span className="absolute inset-0 text-ink [container-type:inline-size]">
       <Stock fill="fill-paper" foil={focused ? "stroke-honey-deep" : "stroke-honey-deep/45"} />
       <span className="card-window absolute left-[7.5cqw] right-[7.5cqw] top-[7.5cqw] h-[66cqw] bg-ink">
-        <img src={cover} alt="" width={1600} height={1000} loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover" />
+        {/* The picture covers its window by height, which makes it a little wider than the card. `src` stays last: React sets these in order, and the browser would start on the large file. */}
+        <img loading="lazy" sizes={`${Math.ceil(width * 1.06)}px`} srcSet={`${cover.replace("/covers/", "/covers/640/")} 640w, ${cover} 1600w`} src={cover} alt="" width={1600} height={1000} decoding="async" draggable={false} className="h-full w-full object-cover" />
       </span>
       {/* Set from the foot of the card up, so a one-line name and a two-line name both sit on the same baseline. */}
       <span className="absolute inset-x-[9cqw] bottom-[10cqw] flex flex-col items-start text-left">

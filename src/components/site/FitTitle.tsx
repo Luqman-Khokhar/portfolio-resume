@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, type MotionValue } from "framer-motion";
+import { m as motion, useReducedMotion, type MotionValue } from "framer-motion";
 import { EASE_SOFT } from "./primitives";
 
 const FONT = "700 100px Melodrama";

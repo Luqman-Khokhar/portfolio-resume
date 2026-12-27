@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from "react";
+import { ENTRY_ID } from "@/lib/entryScreen";
 
 interface Props {
   children: ReactNode;
@@ -17,6 +18,8 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("App crashed:", error, info.componentStack);
+    // It is there before React is, and the Preloader that would lift it may never have started.
+    document.getElementById(ENTRY_ID)?.remove();
   }
 
   render() {

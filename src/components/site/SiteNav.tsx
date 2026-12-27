@@ -1,26 +1,40 @@
-import { useEffect, useRef, useState } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, type Variants } from "framer-motion";
-import { ArrowUpRight, Download } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, m as motion, useScroll, useSpring } from "framer-motion";
+import { Download } from "lucide-react";
 import { identity, navCta, navItems } from "@/data/portfolio";
+import { startsLate } from "@/lib/entryScreen";
+import { pageNow } from "@/lib/page";
 import { goToAnchor } from "@/lib/smoothScroll";
 import { Crest } from "./Crest";
 import { RawNav } from "./notbuilt/RawNav";
-import { EASE_OUT, NAV_TONE_EVENT } from "./primitives";
+import { HOVER_FINE, MENU_ID, NAV_TONE_EVENT } from "./primitives";
 
-const DRAWER = [0.32, 0.72, 0, 1] as const;
-/** Where a release velocity (px/s) would coast to: exponential decay, the way scroll deceleration projects. */
-const project = (v: number, d = 0.998) => ((v / 1000) * d) / (1 - d);
-const HOVER_FINE = "[@media(hover:hover)_and_(pointer:fine)]";
+type DrawerFile = typeof import("./MenuDrawer");
+type Drawer = DrawerFile["default"];
+// The menu is fetched ahead, once the hero has arrived, so that it is there when somebody presses the button.
+const DRAWER_AFTER_MS = 2500;
+
+let drawerFile: Promise<DrawerFile> | undefined;
+let nextTry = "";
+
+/** Fetches the menu once. A browser remembers a file that failed and does not ask again, so every further try gets an address of its own. */
+const loadDrawer = () =>
+  (drawerFile ??= (nextTry ? (import(/* @vite-ignore */ nextTry) as Promise<DrawerFile>) : import("./MenuDrawer")).catch((error) => {
+    drawerFile = undefined;
+    const address = String(error).match(/https?:[^\s?]+\.js/)?.[0];
+    if (address) nextTry = `${address}?${Date.now()}`;
+    throw error;
+  }));
 
 function useActiveSection() {
   const [active, setActive] = useState("#home");
   useEffect(() => {
     const onScroll = () => {
-      const mid = window.innerHeight * 0.45;
+      const mid = window.scrollY + window.innerHeight * 0.45;
+      const { sections } = pageNow();
       for (const item of [...navItems].reverse()) {
-        const el = document.querySelector(item.href);
-        if (el && el.getBoundingClientRect().top <= mid) {
+        const at = sections.find(({ el }) => `#${el.id}` === item.href);
+        if (at && at.top <= mid) {
           setActive(item.href);
           return;
         }
@@ -47,23 +61,40 @@ const toneAt = (x: number, y: number, skip: Element | null): boolean => {
   return false;
 };
 
+/** Finding what is painted behind the bar is slow, so while the page scrolls it is asked no more often than this. The colours fade for longer than that. */
+const TONE_EVERY_MS = 100;
+
 /** Tone behind the bar (honey would wash out on light) and whether the page has scrolled off the top. */
 function useNavBacking(bar: React.RefObject<HTMLElement>) {
   const [state, setState] = useState({ over: false, scrolled: false });
   useEffect(() => {
+    let last = 0;
+    let later = 0;
     const check = () => {
+      window.clearTimeout(later);
+      later = 0;
+      last = performance.now();
       const box = bar.current?.getBoundingClientRect();
       const y = box ? box.top + box.height / 2 : 48;
       const over = toneAt(window.innerWidth / 2, y, bar.current);
       const scrolled = window.scrollY > 40;
       setState((prev) => (prev.over === over && prev.scrolled === scrolled ? prev : { over, scrolled }));
     };
+    const onScroll = () => {
+      const scrolled = window.scrollY > 40;
+      setState((prev) => (prev.scrolled === scrolled ? prev : { ...prev, scrolled }));
+      if (later) return;
+      const left = TONE_EVERY_MS - (performance.now() - last);
+      if (left <= 0) check();
+      else later = window.setTimeout(check, left);
+    };
     check();
-    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", check);
     window.addEventListener(NAV_TONE_EVENT, check);
     return () => {
-      window.removeEventListener("scroll", check);
+      window.clearTimeout(later);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", check);
       window.removeEventListener(NAV_TONE_EVENT, check);
     };
@@ -75,34 +106,43 @@ export function SiteNav() {
   const active = useActiveSection();
   const barRef = useRef<HTMLDivElement>(null);
   const { over: overLight, scrolled } = useNavBacking(barRef);
-  const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<number | null>(null);
-  const reduce = useReducedMotion();
+  const [wanted, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [Drawer, setDrawer] = useState<Drawer>();
+  // Pressed before the menu has arrived: nothing changes until it can really open.
+  const open = wanted && !!Drawer;
   const { scrollYProgress } = useScroll();
   const bar = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
 
+  const fetchDrawer = useCallback(
+    () =>
+      loadDrawer().then(
+        (file) => setDrawer(() => file.default),
+        // No connection: the button stays a button, and the next press tries again.
+        () => setOpen(false)
+      ),
+    []
+  );
+  useEffect(() => {
+    const ahead = () => {
+      if (toggle.current?.offsetParent) void fetchDrawer();
+    };
+    // On a slow connection right away, ahead of the hero's symbols: behind them, the first press would wait for three.js.
+    if (startsLate()) return ahead();
+    const timer = window.setTimeout(ahead, DRAWER_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [fetchDrawer]);
+  useEffect(() => {
+    if (wanted) void fetchDrawer();
+  }, [wanted, fetchDrawer]);
+
   const go = (e: React.MouseEvent, href: string) => {
+    setOpen(false);
     // Wait for the menu's scroll lock to release before moving the page.
     if (open) {
       e.preventDefault();
-      setOpen(false);
       window.setTimeout(() => goToAnchor({ preventDefault: () => undefined }, href), 340);
     } else goToAnchor(e, href);
-  };
-
-  const panelV: Variants = reduce
-    ? { hidden: { opacity: 0, transition: { duration: 0.15 } }, show: { opacity: 1, transition: { duration: 0.2 } } }
-    : { hidden: { x: "100%", transition: { duration: 0.3, ease: DRAWER } }, show: { x: 0, transition: { type: "spring", bounce: 0, duration: 0.55 } } };
-  const listV: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 0.15 } } };
-  const rowV: Variants = reduce
-    ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
-    : { hidden: { y: "110%", transition: { duration: 0.2, ease: DRAWER } }, show: { y: 0, transition: { duration: 0.6, ease: EASE_OUT } } };
-  const lineV: Variants = reduce
-    ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
-    : { hidden: { scaleX: 0, transition: { duration: 0.2 } }, show: { scaleX: 1, transition: { duration: 0.8, ease: EASE_OUT } } };
-  const footV: Variants = {
-    hidden: { opacity: 0, y: reduce ? 0 : 12, transition: { duration: 0.15 } },
-    show: { opacity: 1, y: 0, transition: { delay: 0.5, duration: 0.5, ease: EASE_OUT } },
   };
 
   return (
@@ -151,107 +191,25 @@ export function SiteNav() {
           >
             {navCta.label}
           </a>
-        <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger data-nav-toggle data-raw="menu" aria-label={open ? "Close menu" : "Open menu"} className="group pointer-events-auto flex h-12 w-12 items-center justify-end rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current lg:hidden">
+          <button
+            ref={toggle}
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={MENU_ID}
+            onPointerDown={() => void fetchDrawer()}
+            onClick={() => setOpen(!open)}
+            onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+            data-nav-toggle data-raw="menu" aria-label={open ? "Close menu" : "Open menu"} className="group pointer-events-auto flex h-12 w-12 items-center justify-end rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current lg:hidden">
             {/* SVG bars antialias instead of snapping to device pixels, so browser zoom cannot leave one thinner. */}
             <svg aria-hidden="true" viewBox="0 0 32 14" className="h-3.5 w-8 overflow-visible fill-current">
               <rect width="32" height="2" className={`origin-center [transform-box:fill-box] transition-transform duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${open ? "translate-y-[6px] rotate-45" : "group-hover:-translate-y-0.5"}`} />
               <rect y="12" width="32" height="2" className={`origin-center [transform-box:fill-box] transition-transform duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${open ? "-translate-y-[6px] -rotate-45" : "group-hover:translate-y-0.5"}`} />
             </svg>
-          </Dialog.Trigger>
-          <AnimatePresence>
-            {open && (
-              <Dialog.Portal forceMount>
-                <Dialog.Overlay asChild forceMount>
-                  <motion.div
-                    className="fixed inset-0 z-[70] bg-ink/60"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                  />
-                </Dialog.Overlay>
-                <Dialog.Content
-                  asChild
-                  forceMount
-                  aria-describedby={undefined}
-                  onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}
-                  // The toggle sits above the sheet; a press on it must close once, not dismiss then re-open.
-                  onInteractOutside={(e) => { if ((e.target as Element | null)?.closest("[data-nav-toggle]")) e.preventDefault(); }}
-                >
-                  <motion.div
-                    tabIndex={-1}
-                    className="fixed inset-y-0 right-0 z-[80] flex w-[min(34rem,92vw)] flex-col overflow-hidden rounded-l-[2rem] border-l border-paper/10 bg-ink px-4 pb-4 pt-[--menu-top] text-paper outline-none sm:px-6 md:px-12"
-                    variants={panelV}
-                    initial="hidden"
-                    animate="show"
-                    exit="hidden"
-                    drag={reduce ? false : "x"}
-                    dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={{ left: 0.12, right: 1 }}
-                    onDragEnd={(_, info) => { if (info.offset.x + project(info.velocity.x) > 140) setOpen(false); }}
-                  >
-                    <Dialog.Title className="sr-only">Menu</Dialog.Title>
-                    <div className="relative flex h-12 items-center">
-                      <span className="eyebrow text-paper/50">Menu</span>
-                    </div>
-                    <motion.nav aria-label="Main" variants={listV} onPointerLeave={() => setHovered(null)} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto [justify-content:safe_center] [scrollbar-width:none] [@media(max-height:540px)_and_(min-width:480px)]:grid [@media(max-height:540px)_and_(min-width:480px)]:grid-cols-2 [@media(max-height:540px)_and_(min-width:480px)]:gap-x-8">
-                      {navItems.map((item, i) => {
-                        const isActive = active === item.href;
-                        const roll = `transition-transform duration-500 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${HOVER_FINE}:group-hover:-translate-y-full group-focus-visible:-translate-y-full`;
-                        return (
-                          <div key={item.href} className="relative">
-                            <motion.span aria-hidden="true" variants={lineV} className="absolute inset-x-0 bottom-0 h-px origin-left bg-paper/20" />
-                            <a
-                              href={item.href}
-                              onClick={(e) => go(e, item.href)}
-                              onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(i); }}
-                              onFocus={() => setHovered(i)}
-                              onBlur={() => setHovered(null)}
-                              aria-current={isActive ? "true" : undefined}
-                              className={`group flex items-center gap-4 py-2 font-display text-[clamp(1.75rem,11.4vw,2.25rem)] font-medium leading-[1.1] tracking-tight outline-none transition-opacity duration-300 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-honey sm:py-3 sm:text-5xl [@media(max-height:620px)]:py-1.5 [@media(max-height:540px)]:text-[clamp(1.5rem,5vw,1.875rem)] ${hovered !== null && hovered !== i ? "opacity-40" : ""}`}
-                            >
-                              <span className={`eyebrow w-8 shrink-0 transition-colors duration-300 ${isActive ? "text-honey" : "text-paper/40"}`}>{String(i + 1).padStart(2, "0")}</span>
-                              <span className="block overflow-hidden pb-[0.1em]">
-                                <motion.span variants={rowV} className="block">
-                                  <span className="relative block overflow-hidden">
-                                    <span className={`block ${roll} ${isActive ? "text-honey" : ""}`}>{item.name}</span>
-                                    <span aria-hidden="true" className={`absolute inset-x-0 top-full block text-honey ${roll}`}>{item.name}</span>
-                                  </span>
-                                </motion.span>
-                              </span>
-                              <span className="ml-auto flex items-center gap-3 text-honey">
-                                {isActive && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-honey" />}
-                                <ArrowUpRight aria-hidden="true" className={`hidden h-7 w-7 -translate-x-3 [@media(min-width:640px)_and_(min-height:541px)]:block opacity-0 transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${HOVER_FINE}:group-hover:translate-x-0 ${HOVER_FINE}:group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100`} />
-                              </span>
-                            </a>
-                          </div>
-                        );
-                      })}
-                    </motion.nav>
-                    <motion.div variants={footV} className="relative flex flex-wrap items-center gap-x-6 gap-y-1 pt-6 [@media(max-height:620px)]:pt-1">
-                      {[
-                        { label: "Resume", href: identity.cv, external: true },
-                        { label: "Email", href: `mailto:${identity.email}`, external: false },
-                        { label: "GitHub", href: identity.github, external: true },
-                        { label: "LinkedIn", href: identity.linkedin, external: true },
-                      ].map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.href}
-                          {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                          className={`eyebrow py-2 [@media(pointer:coarse)]:py-3 text-paper/70 underline underline-offset-4 transition-colors ${HOVER_FINE}:hover:text-honey focus-visible:text-honey focus-visible:outline-none`}
-                        >
-                          {link.label}
-                        </a>
-                      ))}
-                    </motion.div>
-                  </motion.div>
-                </Dialog.Content>
-              </Dialog.Portal>
-            )}
-          </AnimatePresence>
-        </Dialog.Root>
+          </button>
+        <AnimatePresence>
+          {open && Drawer && <Drawer key="menu" active={active} toggle={toggle} onGo={go} onClose={() => setOpen(false)} />}
+        </AnimatePresence>
         </div>
         <RawNav bar={barRef} hidden={open} onGo={go} onMenu={() => setOpen(true)} />
       </div>

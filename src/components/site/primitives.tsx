@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 
 export const EASE = [0.7, 0, 0.2, 1] as const;
 export const EASE_OUT = [0.19, 1, 0.22, 1] as const;
 export const EASE_WIPE = [0.76, 0, 0.24, 1] as const;
 // Starts from rest and settles slowly: for things arriving while something else is still moving.
 export const EASE_SOFT = [0.33, 0, 0.15, 1] as const;
+
+/** Only where a mouse can really hover. */
+export const HOVER_FINE = "[@media(hover:hover)_and_(pointer:fine)]";
+export const MENU_ID = "site-menu";
 
 export function useMediaQuery(query: string): boolean {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches);
@@ -22,16 +26,15 @@ export function useMediaQuery(query: string): boolean {
 /** Fired when a scene changes the surface behind the nav marks without the page scrolling. */
 export const NAV_TONE_EVENT = "nav-tone";
 
-/** Live time at the owner's location. */
-export function useClock(timeZone: string): string {
-  const format = () =>
-    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone }).format(new Date());
+/** Live time at the owner's location. Counted from UTC: Intl loads the browser's time zones first, and that holds a slow phone up. */
+export function useClock(utcOffset: number): string {
+  const format = () => new Date(Date.now() + utcOffset * 3600000).toISOString().slice(11, 16);
   const [time, setTime] = useState(format);
   useEffect(() => {
     const id = window.setInterval(() => setTime(format()), 20000);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeZone]);
+  }, [utcOffset]);
   return time;
 }
 

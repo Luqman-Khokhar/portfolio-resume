@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MutableRefObject, type RefObject } from "react";
-import { Canvas, useFrame, useThree, type EventManager, type RootState, type ThreeEvent } from "@react-three/fiber";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MutableRefObject, type RefObject } from "react";
+import { useFrame, useThree, type EventManager, type ThreeEvent } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import type { MotionValue } from "framer-motion";
-import { identity } from "@/data/portfolio";
 import { markSymbolsWarm } from "@/lib/symbolsWarm";
 import { AndroidRobot, AppleCard, FirebaseFlame, ModelPixels, NextCoin, NodeBlock, ReactAtom, TypeScriptTile } from "./heroSymbolModels";
+import { SymbolsCanvas } from "./SymbolsCanvas";
 
 type Point = [number, number];
 
@@ -64,6 +64,8 @@ const SCROLL_RISE = 0.45;
 // Spring on the turn: slightly under-damped so a flip overshoots and settles.
 const TURN_STIFFNESS = 42;
 const TURN_DAMPING = 8.5;
+// Should a graphics driver never report its shaders as built, the scene is drawn anyway.
+const BUILD_CAP_MS = 4000;
 
 interface SymbolProps {
   slot: Slot;
@@ -232,7 +234,7 @@ function PortraitMask({ texture, portrait }: { texture: THREE.Texture; portrait:
   );
 }
 
-function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boolean; scroll: MotionValue<number>; stage: RefObject<HTMLElement>; copy: RefObject<HTMLElement> }) {
+function Rig({ still, ready, scroll, stage, copy, onBuilt }: { still: boolean; ready: boolean; scroll: MotionValue<number>; stage: RefObject<HTMLElement>; copy: RefObject<HTMLElement>; onBuilt: () => void }) {
   const target = useRef({ x: 0, y: 0 });
   const pointer = useRef({ x: 0, y: 0 });
   const copyEdge = useRef({ top: Infinity, right: 0 });
@@ -240,6 +242,19 @@ function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boo
   const invalidate = useThree((state) => state.invalidate);
   const size = useThree((state) => state.size);
   const canvas = useThree((state) => state.gl.domElement);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const asleep = useThree((state) => state.frameloop === "never");
+  const drawn = useRef(false);
+  const [made, setMade] = useState(1);
+
+  // One symbol at a time: making them all in one go would hold the page still for longer.
+  useEffect(() => {
+    if (made >= SLOTS.length) return;
+    const next = window.setTimeout(() => setMade(made + 1));
+    return () => window.clearTimeout(next);
+  }, [made]);
 
   useLayoutEffect(() => {
     const el = copy.current;
@@ -258,11 +273,30 @@ function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boo
     return () => resized.disconnect();
   }, [size.width, size.height, canvas, copy, invalidate]);
 
-  // Draws one frame right now, compiling every shader, rather than waiting on an animation frame.
+  // Every shader is built beside the page. Drawing before that would make the page wait for them.
   useEffect(() => {
+    if (made < SLOTS.length) return;
+    let gone = false;
+    let cap = 0;
+    const built = gl.compileAsync(scene, camera);
+    const late = new Promise((done) => (cap = window.setTimeout(done, BUILD_CAP_MS)));
+    void Promise.race([built, late]).then(() => {
+      window.clearTimeout(cap);
+      if (!gone) onBuilt();
+    });
+    return () => {
+      gone = true;
+      window.clearTimeout(cap);
+    };
+  }, [made, gl, scene, camera, onBuilt]);
+
+  // Then draws one frame right now, rather than waiting on an animation frame.
+  useEffect(() => {
+    if (asleep || drawn.current) return;
+    drawn.current = true;
     advance(performance.now());
     markSymbolsWarm();
-  }, [advance]);
+  }, [advance, asleep]);
 
   useEffect(() => {
     if (still) return;
@@ -281,7 +315,7 @@ function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boo
 
   return (
     <>
-      {SLOTS.map((slot, i) => (
+      {SLOTS.slice(0, made).map((slot, i) => (
         <PlacedSymbol key={slot.name} slot={slot} index={i} still={still} ready={ready} scroll={scroll} pointer={pointer} copyEdge={copyEdge} stage={stage} />
       ))}
     </>
@@ -305,9 +339,8 @@ const computePointer: EventManager<HTMLElement>["compute"] = (event, state) => {
   state.raycaster.setFromCamera(state.pointer, state.camera);
 };
 
-const attachPointer = (state: RootState) => state.setEvents({ compute: computePointer });
-
 interface HeroSymbolsProps {
+  canvas: HTMLCanvasElement;
   stage: RefObject<HTMLElement>;
   portrait: RefObject<HTMLImageElement>;
   copy: RefObject<HTMLElement>;
@@ -317,16 +350,30 @@ interface HeroSymbolsProps {
 }
 
 /** Tech symbols floating around the portrait. Decorative, lazy-loaded, and asleep while off screen. */
-export default function HeroSymbols({ stage, portrait, copy, scroll, still, ready }: HeroSymbolsProps) {
+export default function HeroSymbols({ canvas, stage, portrait, copy, scroll, still, ready }: HeroSymbolsProps) {
   const [visible, setVisible] = useState(true);
+  const [built, setBuilt] = useState(false);
+  const onBuilt = useCallback(() => setBuilt(true), []);
   const [mask, setMask] = useState<THREE.Texture | null>(null);
 
   // Nothing mounts before the mask is ready: without it the symbols would show through the portrait.
   useEffect(() => {
     if (still) return;
-    const texture = new THREE.TextureLoader().load(identity.portrait, setMask);
-    return () => texture.dispose();
-  }, [still]);
+    const img = portrait.current;
+    if (!img) return;
+    // The same file, which the browser already has. Not the element itself: that one reports the size it is shown at, and the texture would be made to that size.
+    const picture = new Image();
+    const texture = new THREE.Texture(picture);
+    picture.onload = () => {
+      texture.needsUpdate = true;
+      setMask(texture);
+    };
+    picture.src = img.src;
+    return () => {
+      picture.onload = null;
+      texture.dispose();
+    };
+  }, [still, portrait]);
 
   useEffect(() => {
     const el = stage.current;
@@ -339,22 +386,15 @@ export default function HeroSymbols({ stage, portrait, copy, scroll, still, read
   if (!still && !mask) return null;
 
   return (
-    <Canvas
-      orthographic
-      flat
-      className="!absolute inset-0"
-      eventSource={stage as RefObject<HTMLElement>}
-      onCreated={attachPointer}
-      // One frame is enough to compile everything; looping only starts once the preloader lifts.
-      frameloop={still || !ready ? "demand" : visible ? "always" : "never"}
-      camera={{ zoom: 1, position: [0, 0, 1000], near: 1, far: 3000 }}
-      dpr={[1, 1.5]}
-      // Where the canvas is on the screen is read when it is needed, so measuring it again on every scroll of the page is wasted work.
-      resize={{ scroll: false }}
-      gl={{ antialias: true, alpha: true }}
+    <SymbolsCanvas
+      canvas={canvas}
+      eventSource={stage}
+      compute={computePointer}
+      // Nothing is drawn before the shaders are built. One frame is enough to warm up; looping only starts once the preloader lifts.
+      frameloop={!built ? "never" : still || !ready ? "demand" : visible ? "always" : "never"}
     >
       {mask && <PortraitMask texture={mask} portrait={portrait} />}
-      <Rig still={still} ready={ready} scroll={scroll} stage={stage} copy={copy} />
-    </Canvas>
+      <Rig still={still} ready={ready} scroll={scroll} stage={stage} copy={copy} onBuilt={onBuilt} />
+    </SymbolsCanvas>
   );
 }

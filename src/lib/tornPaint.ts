@@ -46,7 +46,16 @@ void main() {
 
   // Big slow lobes set the shape; finer noise and bristles tear the edge, capped so it stays ragged, not huge.
   float brush = min(uSpread, 120.0);
+  // The noise is the expensive part and only shows along the edge. layered() stays below 0.9375 and noise() below 1, so far enough
+  // outside there is never any paint and far enough inside there is always solid paint: the same pixels as with the noise.
+  float solid = max(brush * 0.2, 1.0) * 0.7813 + 1.2;
+  float torn = brush * 0.7763;
+  if (uSpread * 1.2532 + torn - dist < -1.2) { color = vec4(0.0); return; }
+  if (uSpread * 0.55 - dist > solid) { color = vec4(uPaint, 1.0); return; }
   float lobes = layered(dir * 1.6 + vec2(uTime * 0.03, uTime * 0.02));
+  float shape = uSpread * (0.55 + 0.75 * lobes) - dist;
+  if (shape + torn < -1.2) { color = vec4(0.0); return; }
+  if (shape > solid) { color = vec4(uPaint, 1.0); return; }
   float tears = layered(dir * 9.0 + 3.1);
   float bristles = noise(dir * 90.0 + 9.7);
   float edge = uSpread * (0.55 + 0.75 * lobes) + brush * (0.7 * tears + 0.12 * bristles) - dist;
@@ -62,10 +71,14 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+  return shader;
 }
 
 export type TornPaint = {
+  /** False while the graphics driver still builds the shader, null if it could not. Asking never makes the page wait. */
+  ready: () => boolean | null;
+  /** True once the paint is solid at this distance from the frame, so that nothing moves there any more. The shader's own numbers. */
+  covers: (distance: number, spread: number) => boolean;
   resize: () => void;
   draw: (rect: { x: number; y: number; width: number; height: number }, spread: number, time: number) => void;
   clear: () => void;
@@ -83,22 +96,38 @@ export function createTornPaint(canvas: HTMLCanvasElement, paint: [number, numbe
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
+
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  let built: boolean | null = false;
+  const ready = () => {
+    if (built !== false) return built;
+    if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return false;
+    built = gl.getProgramParameter(program, gl.LINK_STATUS) ? true : null;
+    if (built) prepare();
+    return built;
+  };
 
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, "position");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
-  const height = gl.getUniformLocation(program, "uHeight");
-  const scale = gl.getUniformLocation(program, "uScale");
-  const rectangle = gl.getUniformLocation(program, "uRect");
-  const spreadAt = gl.getUniformLocation(program, "uSpread");
-  const timeAt = gl.getUniformLocation(program, "uTime");
-  gl.uniform3fv(gl.getUniformLocation(program, "uPaint"), paint);
+  let height: WebGLUniformLocation | null = null;
+  let scale: WebGLUniformLocation | null = null;
+  let rectangle: WebGLUniformLocation | null = null;
+  let spreadAt: WebGLUniformLocation | null = null;
+  let timeAt: WebGLUniformLocation | null = null;
+  const prepare = () => {
+    gl.useProgram(program);
+    const position = gl.getAttribLocation(program, "position");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    height = gl.getUniformLocation(program, "uHeight");
+    scale = gl.getUniformLocation(program, "uScale");
+    rectangle = gl.getUniformLocation(program, "uRect");
+    spreadAt = gl.getUniformLocation(program, "uSpread");
+    timeAt = gl.getUniformLocation(program, "uTime");
+    gl.uniform3fv(gl.getUniformLocation(program, "uPaint"), paint);
+  };
 
   let dpr = 1;
   const resize = () => {
@@ -110,6 +139,8 @@ export function createTornPaint(canvas: HTMLCanvasElement, paint: [number, numbe
   resize();
 
   return {
+    ready,
+    covers: (distance, spread) => spread * 0.55 - distance > Math.max(Math.min(spread, 120) * 0.2, 1) * 0.7813 + 1.2,
     resize,
     draw: (rect, spread, time) => {
       gl.uniform1f(height, canvas.clientHeight);

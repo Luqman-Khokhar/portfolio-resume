@@ -357,6 +357,8 @@ a:focus-visible > .roll > span:last-child, button:focus-visible > .roll > span:l
 
 @keyframes cue-nudge { 50% { transform: translateY(3px); } }
 .cue-nudge { animation: cue-nudge 1.6s ease-in-out infinite; }
+/* Off screen the browser would still draw a frame of the whole page for it, sixty times a second. */
+:not([data-on-screen]) > * > * > .cue-nudge { animation-play-state: paused; }
 
 /* Each path is normalised with pathLength="1", so the dash is one whole stroke. */
 @keyframes seal-ink { to { stroke-dashoffset: 0; } }
