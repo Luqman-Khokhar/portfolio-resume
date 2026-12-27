@@ -74,28 +74,34 @@ function ScrollPortal() {
       const innerH = frameEl.offsetHeight * (1 - BORDER_Y * 2);
       cover.current = COVER_MARGIN * Math.max(stageEl.offsetWidth / innerW, stageEl.offsetHeight / innerH);
       paint?.resize();
+      wake();
     };
-    measure();
-    const resized = new ResizeObserver(measure);
-    resized.observe(stageEl);
 
     let raf = 0;
+    let onScreen = false;
     let painted = false;
+    const wake = () => {
+      if (!raf && onScreen) raf = requestAnimationFrame(tick);
+    };
     const setNavTone = (tone: "light" | "dark") => {
       const sectionEl = section.current;
       if (!sectionEl || sectionEl.dataset.navTone === tone) return;
       sectionEl.dataset.navTone = tone;
       window.dispatchEvent(new Event(NAV_TONE_EVENT));
     };
+    /** Runs while there is a torn edge to move. Once the paint covers the screen it sleeps until the page scrolls. */
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (!paint?.ready()) return;
+      raf = 0;
+      if (!paint) return;
+      const built = paint.ready();
+      if (built === null) return;
+      if (!built) return wake();
       const grown = clamp01((p.get() - PAINT[0]) / (PAINT[1] - PAINT[0]));
       const spread = (grown * grown * Math.hypot(stageEl.offsetWidth, stageEl.offsetHeight)) / PAINT_REACH;
       if (spread < 0.5) {
         if (painted) paint.clear();
         painted = false;
-        stageEl.dataset.tone = "dark";
+        setTone("dark");
         setNavTone("dark");
         return;
       }
@@ -110,23 +116,38 @@ function ScrollPortal() {
       );
       painted = true;
       // Cue text sits on navy until the paint has reached it.
-      stageEl.dataset.tone = spread * PAINT_REACH > box.top - home.top + borderY ? "light" : "dark";
+      setTone(spread * PAINT_REACH > box.top - home.top + borderY ? "light" : "dark");
       // Paint grows as a distance from the frame's inner rectangle, and its torn streaks run out to the full spread.
       const inner = { left: box.left - home.left + borderX, top: box.top - home.top + borderY };
       const markGap = Math.hypot(Math.max(inner.left - mark.x, 0), Math.max(inner.top - mark.y, 0));
       setNavTone(spread > markGap ? "light" : "dark");
+      // The farthest corner, as the shader sees it: solid paint there means there is no edge left on the screen.
+      const right = inner.left + box.width - borderX * 2;
+      const bottom = inner.top + box.height - borderY * 2;
+      const farthest = Math.hypot(Math.max(inner.left, home.width - right, 0), Math.max(inner.top, home.height - bottom, 0));
+      if (!paint.covers(farthest, spread)) wake();
+    };
+    const setTone = (tone: "light" | "dark") => {
+      if (stageEl.dataset.tone !== tone) stageEl.dataset.tone = tone;
     };
     const seen = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);
+      raf = 0;
+      onScreen = entry.isIntersecting;
       // The arrow only moves where somebody can see it: see .cue-nudge.
-      stageEl.toggleAttribute("data-on-screen", entry.isIntersecting);
-      if (entry.isIntersecting) raf = requestAnimationFrame(tick);
+      stageEl.toggleAttribute("data-on-screen", onScreen);
+      wake();
       // Right below the screen counts as on it, and that is where the scene stands when the page opens: hence one pixel less.
     }, { rootMargin: "-1px 0px" });
     seen.observe(stageEl);
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(stageEl);
+    const unfollow = p.on("change", wake);
 
     return () => {
       cancelAnimationFrame(raf);
+      unfollow();
       seen.disconnect();
       resized.disconnect();
       paint?.dispose();

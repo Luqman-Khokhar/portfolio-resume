@@ -77,6 +77,8 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
 export type TornPaint = {
   /** False while the graphics driver still builds the shader, null if it could not. Asking never makes the page wait. */
   ready: () => boolean | null;
+  /** True once the paint is solid at this distance from the frame, so that nothing moves there any more. The shader's own numbers. */
+  covers: (distance: number, spread: number) => boolean;
   resize: () => void;
   draw: (rect: { x: number; y: number; width: number; height: number }, spread: number, time: number) => void;
   clear: () => void;
@@ -138,6 +140,7 @@ export function createTornPaint(canvas: HTMLCanvasElement, paint: [number, numbe
 
   return {
     ready,
+    covers: (distance, spread) => spread * 0.55 - distance > Math.max(Math.min(spread, 120) * 0.2, 1) * 0.7813 + 1.2,
     resize,
     draw: (rect, spread, time) => {
       gl.uniform1f(height, canvas.clientHeight);
