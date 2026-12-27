@@ -86,7 +86,7 @@ ${projects.map(projectArticle).join("")}
 </section>
 <section id="process">
 <h2>How a project runs</h2>
-<ol>${process.map((step) => `<li><strong>${esc(step.title)}:</strong> ${esc(step.text)}</li>`).join("")}</ol>
+<ol>${process.map((step) => `<li><strong>${esc(step.title)}:</strong> ${esc(step.text)} You get ${esc(step.result)}</li>`).join("")}</ol>
 </section>
 <section id="experience">
 <h2>Experience</h2>
