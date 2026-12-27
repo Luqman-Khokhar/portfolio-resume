@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Download } from "lucide-react";
 import { identity, navCta, navItems } from "@/data/portfolio";
+import { startsLate } from "@/lib/entryScreen";
 import { pageNow } from "@/lib/page";
 import { goToAnchor } from "@/lib/smoothScroll";
 import { Crest } from "./Crest";
@@ -123,9 +124,12 @@ export function SiteNav() {
     []
   );
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    const ahead = () => {
       if (toggle.current?.offsetParent) void fetchDrawer();
-    }, DRAWER_AFTER_MS);
+    };
+    // On a slow connection right away, ahead of the hero's symbols: behind them, the first press would wait for three.js.
+    if (startsLate()) return ahead();
+    const timer = window.setTimeout(ahead, DRAWER_AFTER_MS);
     return () => window.clearTimeout(timer);
   }, [fetchDrawer]);
   useEffect(() => {
