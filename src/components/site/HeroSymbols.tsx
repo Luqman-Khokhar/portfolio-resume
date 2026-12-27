@@ -248,6 +248,14 @@ function Rig({ still, ready, scroll, stage, copy, onBuilt }: { still: boolean; r
   const camera = useThree((state) => state.camera);
   const asleep = useThree((state) => state.frameloop === "never");
   const drawn = useRef(false);
+  const [made, setMade] = useState(1);
+
+  // One symbol at a time: making them all in one go would hold the page still for longer.
+  useEffect(() => {
+    if (made >= SLOTS.length) return;
+    const next = window.setTimeout(() => setMade(made + 1));
+    return () => window.clearTimeout(next);
+  }, [made]);
 
   useLayoutEffect(() => {
     const el = copy.current;
@@ -268,6 +276,7 @@ function Rig({ still, ready, scroll, stage, copy, onBuilt }: { still: boolean; r
 
   // Every shader is built beside the page. Drawing before that would make the page wait for them.
   useEffect(() => {
+    if (made < SLOTS.length) return;
     let gone = false;
     let cap = 0;
     const built = gl.compileAsync(scene, camera);
@@ -280,7 +289,7 @@ function Rig({ still, ready, scroll, stage, copy, onBuilt }: { still: boolean; r
       gone = true;
       window.clearTimeout(cap);
     };
-  }, [gl, scene, camera, onBuilt]);
+  }, [made, gl, scene, camera, onBuilt]);
 
   // Then draws one frame right now, rather than waiting on an animation frame.
   useEffect(() => {
@@ -307,7 +316,7 @@ function Rig({ still, ready, scroll, stage, copy, onBuilt }: { still: boolean; r
 
   return (
     <>
-      {SLOTS.map((slot, i) => (
+      {SLOTS.slice(0, made).map((slot, i) => (
         <PlacedSymbol key={slot.name} slot={slot} index={i} still={still} ready={ready} scroll={scroll} pointer={pointer} copyEdge={copyEdge} stage={stage} />
       ))}
     </>
