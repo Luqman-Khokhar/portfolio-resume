@@ -94,8 +94,16 @@ function print(
 const longest = Math.max(window.screen.width, window.screen.height);
 const LARGEST = Math.max(Math.min(longest, 767) * 0.28, longest * 0.145) * Math.min(window.devicePixelRatio, 1.5) * 1.2;
 
+/** Made when it is first asked for: a phone shows two of the symbols and has no use for the others. */
+export const once = <T>(make: () => T) => {
+  let made: T | undefined;
+  return () => (made ??= make());
+};
+
 /** One side as a material. Everything outside the shape stays transparent, so the gold body shows as a rim. */
-function face(pixels: number, aspect: number, outline: Outline, paint: Paint) {
+const face = (pixels: number, aspect: number, outline: Outline, paint: Paint) => once(() => printFace(pixels, aspect, outline, paint));
+
+function printFace(pixels: number, aspect: number, outline: Outline, paint: Paint) {
   // Halved while it still has a pixel for each one on the screen. Drawn larger, the graphics chip would only halve it again itself.
   let detail = 1;
   while ((pixels * detail) / 2 >= LARGEST) detail /= 2;
@@ -187,7 +195,7 @@ export const APPLE_LIGHT = face(1200, CARD_FACE[0] / CARD_FACE[1], cardOutline, 
 const tileOutline = rounded(26);
 const tsMark = () => ({ path: tsLetters(), box: 128, center: [64, 64] as [number, number], size: 0.82 });
 
-export const TS_LIGHT = face(640, 1, tileOutline, (ctx, w, h) => {
+export const TS_LIGHT = /* @__PURE__ */ face(640, 1, tileOutline, (ctx, w, h) => {
   ctx.fillStyle = CREAM;
   ctx.fillRect(0, 0, w, h);
   line(ctx, tileOutline, w, h, 16, PALE_GOLD, 7);
@@ -195,7 +203,7 @@ export const TS_LIGHT = face(640, 1, tileOutline, (ctx, w, h) => {
   print(ctx, w, h, tsMark(), NAVY);
 });
 
-export const TS_DARK = face(640, 1, tileOutline, (ctx, w, h) => {
+export const TS_DARK = /* @__PURE__ */ face(640, 1, tileOutline, (ctx, w, h) => {
   darkSide(ctx, tileOutline, w, h, 40);
   line(ctx, tileOutline, w, h, 14, HONEY, 9);
   line(ctx, tileOutline, w, h, 30, HONEY, 2.5);

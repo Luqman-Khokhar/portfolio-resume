@@ -153,7 +153,7 @@ export function TypeScriptTile() {
       <RoundedBox args={[1, 1, 0.06]} radius={0.028} smoothness={4} material={GOLD}>
         <Edge />
       </RoundedBox>
-      <TwoFaces first={TS_LIGHT} second={TS_DARK} size={[0.96, 0.96]} z={0.031} />
+      <TwoFaces first={TS_LIGHT()} second={TS_DARK()} size={[0.96, 0.96]} z={0.031} />
     </group>
   );
 }
@@ -165,7 +165,7 @@ export function NextCoin() {
         <cylinderGeometry args={[0.5, 0.5, 0.09, 64]} />
         <Edge />
       </mesh>
-      <TwoFaces first={NEXT_LIGHT} second={NEXT_DARK} size={[0.95, 0.95]} z={0.046} />
+      <TwoFaces first={NEXT_LIGHT()} second={NEXT_DARK()} size={[0.95, 0.95]} z={0.046} />
     </group>
   );
 }
@@ -217,7 +217,7 @@ export function NodeBlock() {
       <mesh geometry={GEOMETRY.hex} material={GOLD}>
         <Edge />
       </mesh>
-      <TwoFaces first={NODE_LIGHT} second={NODE_DARK} size={[0.97, 0.97]} z={0.211} />
+      <TwoFaces first={NODE_LIGHT()} second={NODE_DARK()} size={[0.97, 0.97]} z={0.211} />
     </group>
   );
 }
@@ -231,7 +231,7 @@ export function AppleCard() {
       <RoundedBox args={[0.74, 1, CARD_DEPTH]} radius={0.024} smoothness={4} material={GOLD}>
         <Edge />
       </RoundedBox>
-      <TwoFaces first={APPLE_DARK} second={APPLE_LIGHT} size={CARD_FACE} z={CARD_DEPTH / 2 + 0.001} />
+      <TwoFaces first={APPLE_DARK()} second={APPLE_LIGHT()} size={CARD_FACE} z={CARD_DEPTH / 2 + 0.001} />
     </group>
   );
 }
