@@ -118,8 +118,11 @@ function ScrollPortal() {
     };
     const seen = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);
+      // The arrow only moves where somebody can see it: see .cue-nudge.
+      stageEl.toggleAttribute("data-on-screen", entry.isIntersecting);
       if (entry.isIntersecting) raf = requestAnimationFrame(tick);
-    });
+      // Right below the screen counts as on it, and that is where the scene stands when the page opens: hence one pixel less.
+    }, { rootMargin: "-1px 0px" });
     seen.observe(stageEl);
 
     return () => {
