@@ -84,10 +84,6 @@ ${services
 <p>${esc(projectsIntro.sub)}</p>
 ${projects.map(projectArticle).join("")}
 </section>
-<section id="process">
-<h2>How a project runs</h2>
-<ol>${process.map((step) => `<li><strong>${esc(step.title)}:</strong> ${esc(step.text)} You get ${esc(step.result)}</li>`).join("")}</ol>
-</section>
 <section id="experience">
 <h2>Experience</h2>
 ${experience
@@ -104,6 +100,10 @@ ${list(job.points)}
 <section id="skills">
 <h2>Technical skills</h2>
 ${skills.map((group) => `<h3>${esc(group.category)}</h3><p>${esc(group.items.join(", "))}</p>`).join("")}
+</section>
+<section id="process">
+<h2>How a project runs</h2>
+<ol>${process.map((step) => `<li><strong>${esc(step.title)}:</strong> ${esc(step.text)} You get ${esc(step.result)}</li>`).join("")}</ol>
 </section>
 <section id="contact">
 <h2>${esc(contact.heading)}</h2>

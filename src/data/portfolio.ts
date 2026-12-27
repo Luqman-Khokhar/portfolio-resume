@@ -33,9 +33,9 @@ export const navItems = [
   { name: "About", href: "#about" },
   { name: "Services", href: "#services" },
   { name: "Work", href: "#projects" },
-  { name: "Process", href: "#process" },
   { name: "Experience", href: "#experience" },
   { name: "Stack", href: "#skills" },
+  { name: "Process", href: "#process" },
   { name: "Contact", href: "#contact" },
 ];
 

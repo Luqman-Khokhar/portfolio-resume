@@ -38,8 +38,8 @@ updated: 2026-11-14
 - **Hero CTAs:** Start a project (→ `#contact`), Explore my work (→ `#projects`)
 - **Hero proof line:** Apps live on the App Store & Google Play · Remote · PKT (UTC+5)
 - **Footer:** © {year} Muhammad Luqman Khokhar. All rights reserved.
-- **Nav items (page order):** About `#about`, Services `#services`, Work `#projects`, Process `#process`, Experience `#experience`, Stack `#skills`, Contact `#contact`. Nav CTA: Start a project (→ `#contact`)
-- **Page order:** Hero `#home`, About, Services, Work, Process, Experience, Stack, Contact
+- **Nav items (page order):** About `#about`, Services `#services`, Work `#projects`, Experience `#experience`, Stack `#skills`, Process `#process`, Contact `#contact`. Nav CTA: Start a project (→ `#contact`)
+- **Page order:** Hero `#home`, About, Services, Work, Experience, Stack, Process, Contact
 
 ## 3. About
 
