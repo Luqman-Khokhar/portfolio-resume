@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { startTransition, useState, useEffect } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { Preloader } from "@/components/site/Preloader";
 import { HeroStage } from "@/components/site/HeroStage";
@@ -13,8 +13,24 @@ import { ContactFinale } from "@/components/site/ContactFinale";
 import { CursorRing } from "@/components/site/CursorRing";
 import { keepPlace } from "@/lib/keepPlace";
 import { scrollToHash } from "@/lib/smoothScroll";
+/** True where the visitor starts further down the page: a deep link, a reload, or coming back. */
+const startsBelow = () => {
+  const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  return !!window.location.hash || (!!visit && visit.type !== "navigate");
+};
+
 const Index = () => {
   const [ready, setReady] = useState(false);
+  // The hero does not wait for the sections below it. React makes those next, in small steps that leave room for everything else.
+  const [whole, setWhole] = useState(startsBelow);
+  useEffect(() => {
+    if (!ready) return;
+    // Two frames on, so that the hero's entrance has started: it runs on the compositor from there.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => startTransition(() => setWhole(true)));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
   useEffect(keepPlace, []);
   // Deep links (/#projects) land on their section once the page is ready; sections above can still be settling, so it re-checks briefly.
   useEffect(() => {
@@ -34,13 +50,17 @@ const Index = () => {
       <main>
         <HeroStage ready={ready} />
         <PortalFrame ready={ready} />
-        <AboutSection />
-        <ServicesSection ready={ready} />
-        <WorkSection />
-        <ExperienceYears />
-        <SkillsKeyboard />
-        <ProcessSection />
-        <ContactFinale />
+        {whole && (
+          <>
+            <AboutSection />
+            <ServicesSection ready={ready} />
+            <WorkSection />
+            <ExperienceYears />
+            <SkillsKeyboard />
+            <ProcessSection />
+            <ContactFinale />
+          </>
+        )}
       </main>
 
       {/* <Button
