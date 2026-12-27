@@ -278,7 +278,42 @@ Intro: Four teams since 2023, from agency client work to owning a product.
 - **Note:** Runs on Linux Mint (Cinnamon on X11). Free, under the MIT licence.
 
 ### Projects section copy
-Title: Selected work. Sub: Eleven products. Nine are live on the App Store, Google Play or the web, and one is a free app for Linux.
+Title: Project City (no number in it, so it stays true when projects come or go). Sub (for screen readers and search engines): Most of these projects are live on the App Store, Google Play or the web, and one is a free app for Linux.
+
+The section ("The City", code in `src/components/site/city/`) is one city at night, and every project is a building in it. Pointing at a building lights it up and darkens the rest, and the bar below says what it is and what my part was. A click goes in through its window to a room with the details; "Next" walks on to the next building in the order above. On phones the city swipes sideways. Room pictures are in `public/Projects/city/`, small copies for the street in `public/Projects/city/street/`. The city stands still for a short stretch of scrolling (70% of a screen, a full screen on touch) while its lights come on; the line above the bar shows how much of it is left.
+
+- **Hint in the bar:** Every building is something I helped build. Point at one to light it up. Click to go inside. (touch: Swipe through the city. Tap a building to go inside.)
+- **Buttons:** Go inside, Back to city, Next: {project}, Start a project. The link to a login page is called "Open sign-in page".
+
+| Building | On the sign | In the bar | Role |
+|---|---|---|---|
+| Saleem Mosque Finder | Mobile app. Sole engineer | Mobile app. Finds a mosque near you. | Sole mobile engineer |
+| NexGen Tracker | Website. Solo developer | Website for a GPS tracking company. | Solo developer |
+| TFC Academy | Website. Solo developer | College website. Certificates by student ID. | Solo developer |
+| Chirpbyte | Mobile app | Mobile app. Chat with website visitors. | React Native, in a team |
+| Skip2Beat | Mobile app | Mobile app. 7-minute workouts. | React Native, in a team |
+| Kroolo | Mobile app | Mobile app for team tasks and chat. | React Native, in a team |
+| Health In Mobile | Mobile app | Mobile app for healthy habits. | React Native, in a team |
+| AlSalaam Tourism | Website | Website for booking tours in Dubai. | Front end, in a team |
+| Primax Portal | Web app | Web app for records. | Front-end developer |
+| Ace Live | Web app | Web app for live streams. | Front-end developer |
+| Frameo | Desktop app, my own | Desktop app. Records your screen. | My own project |
+| Your project | goes here | Empty plot. Not built yet. | Start a project |
+
+In the rooms:
+
+- **Saleem Mosque Finder:** Find nearby mosques and prayer areas, add missing ones, and pray the next prayer together with others. Sole mobile engineer. I built the app, connected it to the API and released it on both stores. (Map of mosques and prayer areas; Start or join a group for the next prayer; Suggest new places or fix old ones)
+- **NexGen Tracker:** The website of a GPS vehicle tracking company in Pakistan: what the service does, how it is fitted and how to get in touch. Solo developer. I built and deployed the whole website. (Explains live location, zone alerts and route replay; How it works, questions and answers; Contact by form, phone and WhatsApp)
+- **TFC Academy:** A computer college website where a student types an ID and gets the certificate, ready to print and verify. Solo developer. I built the full platform, staff tools included. (Course list with length and fee; Certificates by student ID, checked by QR code; Teachers upload certificates from Excel and PDF)
+- **Chirpbyte:** Support teams talk to website and social media visitors, solve their problems and book meetings. React Native developer in a team: live conversations, instant updates and push notifications. (Live chat with visitors; Push notifications; Visitor dashboard and meetings)
+- **Skip2Beat:** Short guided workouts set to music, with chat and a map to train and compete with friends. React Native developer in a team: workouts, live chat and location. (Guided 7-minute workouts; Chat between members; Members near you on a map)
+- **Kroolo:** Teams organise tasks, manage roles and talk to each other in real time. React Native developer in a team: tasks, roles, live chat and login. (Tasks, roles and team spaces; Group and direct chat; Google, Apple and Facebook sign-in)
+- **Health In Mobile:** Encourages healthy habits with motivation, guided lifestyle content and reminders. React Native developer in a team, with a KeystoneJS backend. (Guided lifestyle content; Habit reminders; Sign-in without a password)
+- **AlSalaam Tourism:** Travellers find, compare and book tours and events in Dubai. Front-end developer in a team, built with Next.js. (Browse and compare tours; Search by date and guests; Works on phone and computer)
+- **Primax Portal:** Admins, brokers, telemarketers and managers each get their own view of the same business data. Front-end work on a Laravel and Bootstrap portal. (A separate view for each role; Track and organise records) Note: It is behind a login, so only the sign-in page is shown. More screens on request.
+- **Ace Live:** People watch live streams and chat in real time. Streamers manage and promote the people who join. Front-end developer in React and TypeScript. (Live streams with real-time chat; Streamers manage and promote guests) Note: Private client project, so only its title picture is shown.
+- **Frameo:** Screenshots and screen recording for Linux Mint. Draw on the screen, record with sound, then trim the video. My own project, free and open source. (Record a screen, a window or a part of it; Draw and write on screenshots; Trim and compress without internet)
+- **Your project:** Every other building in this city is a product somebody needed. Tell me what you need, and this plot gets a name. Not built yet. (Websites and web apps; Mobile apps for iPhone and Android; Desktop apps)
 
 ### Projects table
 Eleven cards, in `tableCards`: the eleven projects above with a short label each.

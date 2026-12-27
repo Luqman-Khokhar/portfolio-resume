@@ -315,6 +315,8 @@ export default function HeroSymbols({ stage, portrait, scroll, still, ready }: H
       frameloop={still || !ready ? "demand" : visible ? "always" : "never"}
       camera={{ zoom: 1, position: [0, 0, 1000], near: 1, far: 3000 }}
       dpr={[1, 1.5]}
+      // Where the canvas is on the screen is read when it is needed, so measuring it again on every scroll of the page is wasted work.
+      resize={{ scroll: false }}
       gl={{ antialias: true, alpha: true }}
     >
       {mask && <PortraitMask texture={mask} portrait={portrait} />}

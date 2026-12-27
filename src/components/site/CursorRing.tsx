@@ -21,7 +21,7 @@ export function CursorRing() {
       const t = e.target instanceof Element ? e.target : null;
       const named = t?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor ?? "";
       setLabel(named);
-      setHot(!!named || !!t?.closest("a, button, input, textarea, [role='button']"));
+      setHot(!!named || !!t?.closest("a, button, input, textarea, [role='button'], [data-hot]"));
     };
     window.addEventListener("pointermove", move, { passive: true });
     return () => window.removeEventListener("pointermove", move);

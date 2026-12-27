@@ -195,6 +195,19 @@ export const experience = [
   },
 ];
 
+/** A project as a building in the city: what its sign and the info bar say, and the short text in the room behind its window. */
+export type CityText = {
+  id: string;
+  line: string;
+  role: string;
+  /** The small words on the building itself. */
+  sign: string;
+  about: string;
+  part: string;
+  does: string[];
+  note?: string;
+};
+
 export type Project = {
   title: string;
   type: string;
@@ -204,6 +217,7 @@ export type Project = {
   cover: string;
   logo: string;
   coverAlt: string;
+  city: CityText;
   company?: string;
   demo?: string;
   appStore?: string;
@@ -221,8 +235,22 @@ export type Project = {
 // Chirpbyte demo (Play Store 404), Skip2Beat company site and Ace Live demo (domain does not resolve).
 // Chirpbyte now links its App Store listing instead. Kroolo Play Store listing verified 2026-11-14.
 export const projectsIntro = {
-  title: "Selected work",
-  sub: "Eleven products. Nine are live on the App Store, Google Play or the web, and one is a free app for Linux.",
+  title: "Project City",
+  sub: "Most of these projects are live on the App Store, Google Play or the web, and one is a free app for Linux.",
+};
+
+/** The empty plot at the end of the city: the visitor's own project. */
+export const nextProject: { title: string; city: CityText } = {
+  title: "Your project",
+  city: {
+    id: "yours",
+    line: "Empty plot. Not built yet.",
+    role: "Start a project",
+    sign: "goes here",
+    about: "Every other building in this city is a product somebody needed. Tell me what you need, and this plot gets a name.",
+    part: "Not built yet.",
+    does: ["Websites and web apps", "Mobile apps for iPhone and Android", "Desktop apps"],
+  },
 };
 
 export const projects: Project[] = [
@@ -235,6 +263,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/saleem.webp",
     logo: "/Projects/icons/saleem.webp",
     coverAlt: "Three Saleem app screens: a mosque map, active congregation prayers and a form to propose a prayer location",
+    city: {
+      id: "saleem",
+      line: "Mobile app. Finds a mosque near you.",
+      role: "Sole mobile engineer",
+      sign: "Mobile app. Sole engineer",
+      about: "Find nearby mosques and prayer areas, add missing ones, and pray the next prayer together with others.",
+      part: "Sole mobile engineer. I built the app, connected it to the API and released it on both stores.",
+      does: ["Map of mosques and prayer areas", "Start or join a group for the next prayer", "Suggest new places or fix old ones"],
+    },
     demo: "https://play.google.com/store/apps/details?id=com.akhie.saleem&hl=en",
     appStore: "https://apps.apple.com/us/app/saleem-mosque-finder/id6760958351",
     context: "Contrive Solutions · sole mobile engineer",
@@ -256,6 +293,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/nexgen.webp",
     logo: "/Projects/icons/nexgen.webp",
     coverAlt: "NexGen Tracker homepage: a headline about a GPS tracker for your car or bike, with a tracking web app and phone app preview",
+    city: {
+      id: "nexgen",
+      line: "Website for a GPS tracking company.",
+      role: "Solo developer",
+      sign: "Website. Solo developer",
+      about: "The website of a GPS vehicle tracking company in Pakistan: what the service does, how it is fitted and how to get in touch.",
+      part: "Solo developer. I built and deployed the whole website.",
+      does: ["Explains live location, zone alerts and route replay", "How it works, questions and answers", "Contact by form, phone and WhatsApp"],
+    },
     demo: "https://nexgentracker.com/",
     portal: "https://app.nexgentracker.com/",
     context: "Web project",
@@ -276,6 +322,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/tfc.webp",
     logo: "/Projects/icons/tfc.webp",
     coverAlt: "Two Fast Computer College homepage: a headline about learning computer skills, over a photo of a classroom lab, with course and student counts",
+    city: {
+      id: "tfc",
+      line: "College website. Certificates by student ID.",
+      role: "Solo developer",
+      sign: "Website. Solo developer",
+      about: "A computer college website where a student types an ID and gets the certificate, ready to print and verify.",
+      part: "Solo developer. I built the full platform, staff tools included.",
+      does: ["Course list with length and fee", "Certificates by student ID, checked by QR code", "Teachers upload certificates from Excel and PDF"],
+    },
     demo: "https://tfcacademy.vercel.app/",
     context: "Web project",
     features: ["Course catalogue with duration and fee for each course", "Students look up their certificate by ID to print or download it, with QR verification", "Teachers manage certificates in bulk from Excel and PDF files", "Admins manage courses"],
@@ -291,6 +346,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/chirpbyte.webp",
     logo: "/Projects/icons/chirpbyte.webp",
     coverAlt: "Three Chirpbyte app screens: a visitor dashboard, live conversations and a customer chat",
+    city: {
+      id: "chirpbyte",
+      line: "Mobile app. Chat with website visitors.",
+      role: "React Native, in a team",
+      sign: "Mobile app",
+      about: "Support teams talk to website and social media visitors, solve their problems and book meetings.",
+      part: "React Native developer in a team: live conversations, instant updates and push notifications.",
+      does: ["Live chat with visitors", "Push notifications", "Visitor dashboard and meetings"],
+    },
     company: "https://chirpbyte.com/",
     appStore: "https://apps.apple.com/us/app/chirpbyte/id6670273736",
     context: "Team project",
@@ -307,6 +371,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/skip2beat.webp",
     logo: "/Projects/icons/skip2beat.webp",
     coverAlt: "Three Skip2Beat app screens: workouts, a live session and a map of nearby members",
+    city: {
+      id: "skip2beat",
+      line: "Mobile app. 7-minute workouts.",
+      role: "React Native, in a team",
+      sign: "Mobile app",
+      about: "Short guided workouts set to music, with chat and a map to train and compete with friends.",
+      part: "React Native developer in a team: workouts, live chat and location.",
+      does: ["Guided 7-minute workouts", "Chat between members", "Members near you on a map"],
+    },
     demo: "https://play.google.com/store/apps/details?id=com.skip2beat.app&hl=en",
     context: "Team project",
     contribution: "React Native development: guided workout flows, real-time chat with Socket.io, and location features with Google Maps.",
@@ -322,6 +395,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/kroolo.webp",
     logo: "/Projects/icons/kroolo.webp",
     coverAlt: "Three Kroolo app screens showing task lists and a calendar",
+    city: {
+      id: "kroolo",
+      line: "Mobile app for team tasks and chat.",
+      role: "React Native, in a team",
+      sign: "Mobile app",
+      about: "Teams organise tasks, manage roles and talk to each other in real time.",
+      part: "React Native developer in a team: tasks, roles, live chat and login.",
+      does: ["Tasks, roles and team spaces", "Group and direct chat", "Google, Apple and Facebook sign-in"],
+    },
     company: "https://kroolo.com/",
     demo: "https://play.google.com/store/apps/details?id=com.kroolo.app&hl=en",
     context: "Team project",
@@ -338,6 +420,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/health.webp",
     logo: "/Projects/icons/health.webp",
     coverAlt: "Three Health In Mobile app screens with health tips and reminders",
+    city: {
+      id: "health",
+      line: "Mobile app for healthy habits.",
+      role: "React Native, in a team",
+      sign: "Mobile app",
+      about: "Encourages healthy habits with motivation, guided lifestyle content and reminders.",
+      part: "React Native developer in a team, with a KeystoneJS backend.",
+      does: ["Guided lifestyle content", "Habit reminders", "Sign-in without a password"],
+    },
     demo: "https://play.google.com/store/apps/details?id=org.hksr.healthinmobile&hl=en",
     context: "Team project",
     contribution: "Expo React Native development with a KeystoneJS backend and Google magic-link sign-in.",
@@ -353,6 +444,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/alsalaam.webp",
     logo: "/Projects/icons/alsalaam.webp",
     coverAlt: "AlSalaam Tourism homepage with a travel booking search bar",
+    city: {
+      id: "alsalaam",
+      line: "Website for booking tours in Dubai.",
+      role: "Front end, in a team",
+      sign: "Website",
+      about: "Travellers find, compare and book tours and events in Dubai.",
+      part: "Front-end developer in a team, built with Next.js.",
+      does: ["Browse and compare tours", "Search by date and guests", "Works on phone and computer"],
+    },
     demo: "https://alsalaamtourism.com/",
     context: "Team project",
     contribution: "Front-end development in Next.js with Tailwind CSS and Ant Design.",
@@ -368,6 +468,16 @@ export const projects: Project[] = [
     cover: "/Projects/covers/primax.webp",
     logo: "/Projects/icons/primax.webp",
     coverAlt: "Primax Portal sign-in screen",
+    city: {
+      id: "primax",
+      line: "Web app for records.",
+      role: "Front-end developer",
+      sign: "Web app",
+      about: "Admins, brokers, telemarketers and managers each get their own view of the same business data.",
+      part: "Front-end work on a Laravel and Bootstrap portal.",
+      does: ["A separate view for each role", "Track and organise records"],
+      note: "It is behind a login, so only the sign-in page is shown. More screens on request.",
+    },
     demo: "https://primaxportal.com/login",
     context: "Client portal · login-gated",
     contribution: "Front-end work on a Laravel and Bootstrap portal with role-based views.",
@@ -384,6 +494,16 @@ export const projects: Project[] = [
     cover: "/Projects/covers/acelive.webp",
     logo: "/Projects/icons/acelive.webp",
     coverAlt: "Ace Live title artwork with a live badge and audio bars",
+    city: {
+      id: "acelive",
+      line: "Web app for live streams.",
+      role: "Front-end developer",
+      sign: "Web app",
+      about: "People watch live streams and chat in real time. Streamers manage and promote the people who join.",
+      part: "Front-end developer in React and TypeScript.",
+      does: ["Live streams with real-time chat", "Streamers manage and promote guests"],
+      note: "Private client project, so only its title picture is shown.",
+    },
     context: "Private client build",
     contribution: "Front-end development in React and TypeScript, working against a KeystoneJS/GraphQL backend with Supabase.",
     features: ["Watch live streams with real-time chat", "Streamers can manage and promote participants"],
@@ -399,6 +519,15 @@ export const projects: Project[] = [
     cover: "/Projects/covers/frameo.webp",
     logo: "/Projects/icons/frameo.webp",
     coverAlt: "Frameo's trim window: a screen recording above a timeline, with the part to keep marked and an Export button",
+    city: {
+      id: "frameo",
+      line: "Desktop app. Records your screen.",
+      role: "My own project",
+      sign: "Desktop app, my own",
+      about: "Screenshots and screen recording for Linux Mint. Draw on the screen, record with sound, then trim the video.",
+      part: "My own project, free and open source.",
+      does: ["Record a screen, a window or a part of it", "Draw and write on screenshots", "Trim and compress without internet"],
+    },
     download: "https://github.com/Luqman-Khokhar/Frameo/releases",
     context: "Personal project · open source",
     features: ["Record the screen with system sound and microphone, and draw on it while recording", "Screenshots of the full screen, a window or a region, with arrows, text and pixelate", "Trim, split and compress videos without going online"],
@@ -409,7 +538,7 @@ export const projects: Project[] = [
 
 /** A project's public links, the store or live site first. */
 export const projectLinks = (project: Pick<Project, "demo" | "company" | "appStore" | "portal" | "download">) => [
-  ...(project.demo ? [{ href: project.demo, label: project.demo.includes("play.google.com") ? "Open on Google Play" : "Visit live site" }] : []),
+  ...(project.demo ? [{ href: project.demo, label: project.demo.includes("play.google.com") ? "Open on Google Play" : project.demo.endsWith("/login") ? "Open sign-in page" : "Visit live site" }] : []),
   ...(project.appStore ? [{ href: project.appStore, label: "Open on App Store" }] : []),
   ...(project.portal ? [{ href: project.portal, label: "Tracking portal" }] : []),
   ...(project.company ? [{ href: project.company, label: "Company site" }] : []),

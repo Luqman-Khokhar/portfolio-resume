@@ -1,10 +1,11 @@
 import { JUMP_EVENT } from "@/lib/smoothScroll";
 import { setRawMenu } from "@/lib/rawMenu";
+import { NAV_TONE_EVENT } from "../primitives";
 import { CARDS, GROUPS, SHELF, WORDS } from "./content";
 import { progressBar, type Dims, type Layouts, type Scene, type Size, type Spot } from "./layouts";
 import type { Ruler } from "./ruler";
 import { between, clamp, DEEP, ease, EMBER, HONEY, INK, lerp, LINK, PAPER, SKY, snap, tint, tintAlong } from "./theme";
-import { BUILT, CHANGE_SECONDS, FOLDER_SECONDS, PLAY, platformAt, STAGE, steppedScroll, STOPS, WHEEL } from "./timeline";
+import { BUILT, CHANGE_SECONDS, FOLDER_SECONDS, LIGHTS, PLAY, platformAt, STAGE, steppedScroll, STOPS, WHEEL, WORK_STAY } from "./timeline";
 import type { Visitor } from "./visitor";
 
 export type View = { size: Size; dims: Dims; layouts: Layouts; ruler: Ruler; visitor: Visitor };
@@ -14,6 +15,9 @@ const BASE = 100; // every moving text is set at 100px and scaled
 const px = (n: number) => `${Math.round(n * 100) / 100}px`;
 const num = (n: number) => String(Math.round(n * 1000) / 1000);
 const at = (x: number, y: number) => `translate(${px(x)}, ${px(y)})`;
+// What Work, the next section, is doing: see city/engine.ts.
+const inRoom = () => document.documentElement.classList.contains("ct-locked");
+const lightsComing = () => !!document.querySelector('.ct[data-power="coming"]');
 const seen = (yes: boolean) => (yes ? "inherit" : "hidden");
 const between2 = <T extends object>(a: T, b: T, t: number) => {
   const out = {} as Record<string, number>;
@@ -156,7 +160,7 @@ export class Engine {
     this.wake();
   };
 
-  /** The wheel is only listened to while the section is near: elsewhere scrolling stays entirely with the browser. */
+  /** The wheel is only listened to from this section on, up to where Work lets go of the page: elsewhere scrolling stays entirely with the browser. */
   private listen(yes: boolean) {
     if (yes === this.listening) return;
     this.listening = yes;
@@ -166,12 +170,12 @@ export class Engine {
 
   private onWheel = (e: WheelEvent) => {
     this.hurry = null;
-    // Zooming, scrolling sideways, an open menu, or a swipe that the browser is already busy with.
-    if (!this.view || this.jump !== null || e.defaultPrevented || !e.cancelable || document.body.hasAttribute("data-scroll-locked") || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    // Zooming, scrolling sideways, an open menu or project, or a swipe that the browser is already busy with.
+    if (!this.view || this.jump !== null || e.defaultPrevented || !e.cancelable || document.body.hasAttribute("data-scroll-locked") || inRoom() || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     const { rh } = this.view.size;
     const y = window.scrollY;
     const start = this.zero();
-    const end = start + STAGE.end * rh;
+    const end = start + (STAGE.end + WORK_STAY) * rh;
     const inside = e.deltaY > 0 ? y > start - 1 && y < end - 1 : y > start + 1 && y < end + 1;
     if (!inside) {
       this.wheel = null;
@@ -196,12 +200,12 @@ export class Engine {
     const { wheel } = this;
     if (!wheel) return;
     // Something else moved the page meanwhile, a key or the scroll bar: that wins.
-    if (Math.abs(window.scrollY - wheel.at) > 3) {
+    if (Math.abs(window.scrollY - wheel.at) > 3 || inRoom()) {
       this.wheel = null;
       return;
     }
     const left = wheel.to - wheel.at;
-    const most = (left > 0 ? WHEEL.down : WHEEL.up) * this.view!.size.rh * seconds;
+    const most = (left < 0 ? WHEEL.up : lightsComing() ? LIGHTS : WHEEL.down) * this.view!.size.rh * seconds;
     wheel.at = Math.abs(left) < 0.5 ? wheel.to : wheel.at + clamp(left * (1 - Math.exp(-seconds * 11)), -most, most);
     window.scrollTo({ top: wheel.at, behavior: "instant" });
     if (wheel.at === wheel.to) this.wheel = null;
@@ -482,7 +486,14 @@ export class Engine {
 
     // ---- the room behind ----
     pin.style.backgroundColor = v <= 0 ? (pC >= 1 ? HONEY : "#ffffff") : tintAlong([SKY, INK], h[1]);
+    // Scrolling back up covers the lit city again: its lights fade out instead of going out at once.
+    if (!gone && pin.style.visibility === "hidden" && x === 1 && !this.calm.matches) pin.animate([{ opacity: 0 }, { opacity: 1 }], 260);
     pin.style.visibility = gone ? "hidden" : "visible";
+    // Once Work has taken over, the menu stands on that section's night sky and not on paper.
+    if (this.track && (this.track.dataset.navTone === "dark") !== gone) {
+      this.track.dataset.navTone = gone ? "dark" : "light";
+      window.dispatchEvent(new Event(NAV_TONE_EVENT));
+    }
     set("scene", { visibility: x === 1 ? "hidden" : "visible" });
     set("paper", { transform: at(0, full * (1 - snap(clamp((v - 2) / 0.72)))), visibility: seen(v > 2) });
     this.mark("ready", String(pD >= 1 && v === 0));
@@ -667,7 +678,7 @@ export class Engine {
     const grow = ease(clamp((x - 0.14) / 0.86));
     const roomH = size.rh + size.extra - size.menu;
     const leaf = { x: lerp(folder.x + folder.s * 0.13, 0, grow), y: lerp(folder.y + folder.s * (0.3 - rise * 0.34), 0, grow), w: lerp(folder.s * 0.74, size.rw, grow), h: lerp(folder.s * 0.52, roomH, grow) };
-    set("leaf", { visibility: x > 0 ? "visible" : "hidden", transform: at(leaf.x, leaf.y), width: px(leaf.w), height: px(leaf.h), borderRadius: px(lerp(4, 0, grow)), boxShadow: grow < 1 ? `0 20px 60px -10px rgba(4, 23, 42, ${num(0.6 * (1 - grow))})` : "none" });
+    set("leaf", { visibility: x > 0 && !gone ? "visible" : "hidden", transform: at(leaf.x, leaf.y), width: px(leaf.w), height: px(leaf.h), borderRadius: px(lerp(4, 0, grow)), boxShadow: grow < 1 ? `0 20px 60px -10px rgba(4, 23, 42, ${num(0.6 * (1 - grow))})` : "none" });
     set("copy", { transform: `scale(${(leaf.w / size.rw).toFixed(5)})` });
     set("flap", { visibility: x > 0 && v > 2.95 && x < 0.34 ? "visible" : "hidden", transform: `${at(folder.x, folder.y)} scaleY(${num(1 - 0.3 * rise)})`, width: px(folder.s), height: px(folder.s), opacity: num(1 - clamp((x - 0.24) / 0.1)) });
 

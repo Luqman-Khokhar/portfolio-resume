@@ -12,6 +12,7 @@ A single-page portfolio built with Vite, React and TypeScript. It presents servi
 ### Highlights
 
 - **3D hero.** Floating tech symbols rendered with React Three Fiber, lazy-loaded so the three.js bundle never blocks first paint.
+- **A city of projects.** Every project is a building in one city at night: point at it to light it up, click to go inside. Drawn in SVG and loaded only when the visitor comes near.
 - **Purposeful motion.** Framer Motion animations run on compositor-friendly properties and respect `prefers-reduced-motion`.
 - **Crawlable without JavaScript.** At build time a Vite plugin writes the full portfolio content and JSON-LD into `index.html`, so search engines and AI crawlers can read the page without running JavaScript.
 - **Single source of truth.** Every section, the crawler-readable snapshot, the structured data and the sitemap are all generated from `src/data/portfolio.ts`.
@@ -69,6 +70,7 @@ src/
 public/
 ├── CV/                    # Downloadable CV PDFs
 ├── Projects/covers/       # Project screenshots (WebP)
+├── Projects/city/         # Pictures for the city: rooms, and small copies for the street
 ├── fonts/                 # Self-hosted Melodrama, General Sans and JetBrains Mono
 └── robots.txt             # Search and AI crawler rules
 cv-source/                 # Editable CV sources and the PDF build script

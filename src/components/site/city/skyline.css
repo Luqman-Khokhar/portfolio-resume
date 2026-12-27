@@ -1,0 +1,71 @@
+/* Work: a city at night. One drawing unit is --u, and the whole city (1600 x 868 units) fits between the menu and the bar. */
+.ct {
+  --vh: 1vh;
+  --bar: 66px;
+  --stage: calc(100 * var(--vh) - var(--menu) - var(--bar));
+  --u: max(0.5px, min(100vw / 1600, var(--stage) / 868));
+  --words: 1;
+  /* As tall as its parts. Where that is more than the screen, as on a small phone, it stops once its bar has arrived. */
+  --tall: calc(max(var(--stage), var(--u) * 868 + var(--sky, 0px)) + var(--bar));
+  position: sticky;
+  top: min(var(--menu), 100 * var(--vh) - var(--tall));
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: #042039;
+  color: hsl(var(--paper));
+  font: 500 17px/1.45 "General Sans", system-ui, sans-serif;
+}
+@supports (height: 1svh) { .ct { --vh: 1svh; } }
+/* How far the visitor scrolls while the city stands still. WORK_STAY in notbuilt/timeline.ts is the same length. A finger cannot be slowed down like a wheel, so it gets a little more. */
+.ct-track { background: hsl(var(--ink)); }
+.ct-stay { height: 70vh; height: 70svh; }
+@media (hover: none) { .ct-stay { height: 100vh; height: 100svh; } }
+.ct-view { position: relative; height: max(var(--stage), var(--u) * 868); overflow: hidden; overflow: clip; touch-action: manipulation; }
+.ct-cam { position: absolute; inset: 0; transform-origin: 0 0; }
+.ct-scene { position: absolute; left: 50%; bottom: 0; width: calc(var(--u) * 1600); height: calc(var(--u) * 868); margin-left: calc(var(--u) * -800); }
+.ct-head { position: absolute; z-index: 44; left: clamp(16px, 2.8vw, 48px); top: calc(var(--u) * 30); pointer-events: none; }
+.ct-head h2 { font: 700 max(44px, var(--u) * 88) / 0.92 "Melodrama", serif; letter-spacing: -0.01em; }
+.ct-head span { display: block; }
+.ct-layer { position: absolute; left: calc(var(--u) * -500); top: calc(var(--u) * -400); width: calc(var(--u) * 2600); height: calc(var(--u) * 1268); max-width: none; pointer-events: none; }
+.ct-street { position: absolute; z-index: 40; left: calc(var(--u) * -500); right: calc(var(--u) * -500); bottom: 0; height: calc(var(--u) * 88); border: 0 solid #134a80; border-top-width: calc(var(--u) * 20); background: #03182b; pointer-events: none; }
+.ct-dash { position: absolute; left: 0; right: 0; top: calc(var(--u) * 33); height: calc(var(--u) * 2.4); background: repeating-linear-gradient(90deg, #41607c 0 calc(var(--u) * 26), transparent 0 calc(var(--u) * 58)); }
+.ct-bar { position: sticky; bottom: 0; z-index: 50; display: flex; min-height: var(--bar); align-items: center; gap: 0.4em 22px; padding: 8px clamp(16px, 2.8vw, 48px); background: hsl(var(--ink)); font-size: clamp(17px, 1.3vw, 22px); }
+/* How much of that is left: a line along the top of the bar, filled by engine.ts. */
+.ct-progress { position: absolute; inset: 0 0 auto; height: 6px; background: #41607c; }
+.ct-progress div { height: 100%; background: hsl(var(--honey)); transform: scaleX(0); transform-origin: 0 0; }
+@media (prefers-reduced-motion: reduce) { .ct-stay, .ct-progress { display: none; } }
+/* What a building says stands here once one is lit: see city.css. */
+.ct-told, .ct-invite, .ct .ct-enter { display: none; }
+.ct-touch, .ct-swipe { display: none; }
+@media (hover: none) { .ct-touch { display: inline; } .ct-mouse { display: none; } }
+@media (max-width: 1099px) { .ct-swipe { display: inline; } }
+
+/* Short laptops: a lower bar and larger small words, so the street is on the first screen and the signs can still be read. */
+@media (min-width: 1100px) and (max-height: 760px) {
+  .ct { --bar: 54px; --words: 1.2; font-size: 16px; }
+  .ct-bar { padding-block: 4px; font-size: 17px; }
+}
+/* Phones and tablets: the city is wider than the screen and swipes sideways, the title stands in the sky above it. */
+@media (max-width: 1099px) {
+  .ct { --bar: 112px; --sky: clamp(92px, 22.8vw + 20px, 184px); --u: clamp(0.64px, (var(--stage) - var(--sky)) / 868, 1px); --words: 1.24; }
+  .ct-head { left: 16px; top: 22px; }
+  .ct-head h2 { font-size: clamp(38px, 16vw, 96px); white-space: nowrap; }
+  .ct-head span { display: inline; }
+  .ct-view { height: max(var(--stage), var(--u) * 868 + var(--sky)); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .ct-view::-webkit-scrollbar { display: none; }
+  .ct-scene { left: 0; margin: 0; overflow-x: clip; }
+  .ct-bar { flex-wrap: wrap; align-content: center; padding: 12px 16px; font-size: 17px; }
+}
+@media (min-width: 640px) and (max-width: 1099px) { .ct-head { left: 24px; } .ct-bar { padding-inline: 24px; } }
+
+/* The copy in the Services folder is as tall as the screen under the menu; nothing can stick to anything there. */
+.ct-copy { position: relative; top: 0; height: calc(100 * var(--vh) - var(--menu)); }
+.ct-copy .ct-bar { position: absolute; inset: auto 0 0; }
+.ct-copy .ct-view { overflow: hidden; }
+
+/* If the city cannot load, the projects stand under the skyline as a plain list. */
+.ct[data-failed] :is(.ct-mouse, .ct-touch) { display: none; }
+.ct-list { max-width: 60rem; margin: 0 auto; padding: 3rem 16px 4rem; }
+.ct-list li { padding-block: 0.6rem; }
+.ct-list a { margin-right: 1rem; color: hsl(var(--honey)); text-decoration: underline; }
