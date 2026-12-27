@@ -55,7 +55,7 @@ updated: 2026-11-14
 |---|---|
 | 2023 | Shipping since |
 | 11 | Products in this portfolio |
-| iOS · Android / Web · Linux (two lines) | Platforms shipped |
+| Mobile · Web · Desktop (one line) | Platforms shipped |
 
 ## 3b. Services
 

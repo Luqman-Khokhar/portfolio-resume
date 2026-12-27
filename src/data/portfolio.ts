@@ -55,7 +55,7 @@ export const about = {
   facts: [
     { value: "2023", label: "Shipping since" },
     { value: "11", label: "Products in this portfolio" },
-    { value: "iOS · Android\nWeb · Linux", label: "Platforms shipped" },
+    { value: "Mobile · Web · Desktop", label: "Platforms shipped" },
   ],
 };
 
