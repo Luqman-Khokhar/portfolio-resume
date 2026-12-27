@@ -84,6 +84,6 @@
 
 /* The folder and what comes out of it */
 .nb-leaf, .nb-copy, .nb-flap { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.nb-leaf { overflow: hidden; overflow: clip; background: hsl(var(--paper)); pointer-events: none; }
+.nb-leaf { overflow: hidden; overflow: clip; background: hsl(var(--ink)); pointer-events: none; }
 .nb-grain { position: absolute; inset: 0; background-position: 0 calc(-1 * var(--menu)); }
 .nb-flap { transform-origin: 50% 90%; pointer-events: none; }

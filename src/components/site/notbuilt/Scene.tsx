@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { setBrief } from "@/lib/brief";
 import { goToAnchor } from "@/lib/smoothScroll";
-import { WorkTop } from "../ProjectsIndex";
+import { SkylineCopy } from "../city/Skyline";
 import { Cards, Headline, Text } from "./Cards";
 import { Chat, type Talk } from "./Chat";
 import { Computer, Stand } from "./Computer";
@@ -192,7 +192,7 @@ export default function Scene({ track }: { track: RefObject<HTMLElement> }) {
 
         {/* What comes out of the Projects folder is the top of the next section. It lands exactly on the real one, which then takes over. */}
         <div ref={engine.part("leaf")} aria-hidden="true" {...{ inert: "" }} className="nb-leaf">
-          <div ref={engine.part("copy")} className="nb-copy" style={{ width: size.rw }}><WorkTop copy /></div>
+          <div ref={engine.part("copy")} className="nb-copy" style={{ width: size.rw }}><SkylineCopy /></div>
           <div className="grain nb-grain" />
         </div>
         <svg ref={engine.part("flap")} aria-hidden="true" viewBox="0 0 48 48" className="nb-flap">

@@ -7,7 +7,7 @@ import { AboutSection } from "@/components/site/AboutSection";
 import { SkillsKeyboard } from "@/components/site/SkillsKeyboard";
 import { ServicesSection } from "@/components/site/notbuilt";
 import { ProcessSection } from "@/components/site/ProcessSection";
-import { ProjectsIndex } from "@/components/site/ProjectsIndex";
+import { WorkSection } from "@/components/site/city";
 import { ExperienceYears } from "@/components/site/ExperienceYears";
 import { ContactFinale } from "@/components/site/ContactFinale";
 import { CursorRing } from "@/components/site/CursorRing";
@@ -34,7 +34,7 @@ const Index = () => {
         <PortalFrame />
         <AboutSection />
         <ServicesSection ready={ready} />
-        <ProjectsIndex />
+        <WorkSection />
         <ProcessSection />
         <ExperienceYears />
         <SkillsKeyboard />
