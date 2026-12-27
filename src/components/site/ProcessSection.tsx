@@ -1,31 +1,47 @@
 import { process, processIntro } from "@/data/portfolio";
-import { Reveal, RiseText } from "./primitives";
+import { buildings } from "./processBuildings";
+import "./process.css";
 
-/** Five numbered steps on ink: a honey hairline links the numbers on desktop, a left rule on mobile. */
+const STEPS = ["ps-plan", "ps-build", "ps-launch"];
+
+const Building = ({ stage, className }: { stage: number; className: string }) => (
+  <div aria-hidden="true" className={`ps-building ${className}`} dangerouslySetInnerHTML={{ __html: buildings[stage] }} />
+);
+
+/**
+ * Three stairs, one per stage. The plot kept for the visitor in the city above grows on them: a plan, half built, open.
+ * Large screens write each stage on its step; small ones show the stairs first, then the stages in the same colours. Nothing animates.
+ */
 export function ProcessSection() {
   return (
-    <section id="process" data-nav-tone="dark" className="relative bg-ink text-paper">
-      <div className="mx-auto max-w-[100rem] px-4 py-20 sm:px-6 md:py-28">
-        <div className="grid gap-x-10 gap-y-6 md:grid-cols-12">
-          <p className="eyebrow text-honey md:col-span-2">Process</p>
-          <h2 className="font-display text-[clamp(2.25rem,5vw,5.5rem)] font-medium leading-[1.04] tracking-tight md:col-span-10">
-            <RiseText text={processIntro.heading} />
+    <section id="process" data-nav-tone="dark" aria-labelledby="process-title" className="relative overflow-hidden bg-ink-deep text-paper [--edge:1rem] sm:[--edge:max(1.5rem,calc((100vw-100rem)/2+1.5rem))]">
+      <div className="lg:grid">
+        <div className="px-[--edge] pt-28 md:pt-32 lg:col-start-1 lg:row-start-1">
+          <h2 id="process-title" className="font-display text-[clamp(2.5rem,6.4vw,7rem)] font-medium leading-[1] tracking-tight lg:max-w-[6.2em] lg:[text-wrap:balance]">
+            {processIntro.heading}
           </h2>
+          <p className="mt-4 text-xl leading-snug lg:mt-7">{processIntro.sub}</p>
         </div>
 
-        <ol className="mt-12 grid gap-0 md:mt-16 lg:grid-cols-5 lg:gap-6">
+        <div aria-hidden="true" className="ps ps-small mt-44 grid grid-cols-3 items-end sm:mt-64 lg:hidden">
+          {STEPS.map((step, i) => (
+            <div key={step} className={`ps-step ${step}`}>
+              <Building stage={i} className="left-[2%] w-[88%]" />
+            </div>
+          ))}
+        </div>
+
+        <ol className="ps lg:col-start-1 lg:row-start-1 lg:grid lg:items-end lg:pt-[26rem] lg:[grid-template-columns:calc((100%-2*var(--edge))/3+var(--edge))_1fr_calc((100%-2*var(--edge))/3+var(--edge))]">
           {process.map((step, i) => (
-            <li key={step.number} className="relative pb-10 last:pb-0 lg:pb-0">
-              <Reveal delay={i * 0.08} className="border-l border-paper/25 pl-5 lg:border-l-0 lg:pl-0">
-                <div className="flex items-center gap-4">
-                  <span className="font-sans text-sm font-semibold tabular-nums text-honey">{step.number}</span>
-                  {i < process.length - 1 ? (
-                    <span aria-hidden="true" className="hidden h-px flex-1 bg-honey/50 lg:block" />
-                  ) : null}
-                </div>
-                <h3 className="mt-4 font-sans text-2xl font-semibold lg:mt-6">{step.title}</h3>
-                <p className="mt-3 max-w-sm leading-relaxed text-paper/80">{step.text}</p>
-              </Reveal>
+            <li key={step.title} className={`ps-step ${STEPS[i]} flex flex-col justify-between gap-8 px-[--edge] py-9 max-lg:!min-h-0 max-lg:before:hidden max-lg:after:hidden max-lg:last:pb-24 lg:pb-28 lg:pt-7 ${i > 0 ? "lg:pl-9" : ""} ${i < 2 ? "lg:pr-14" : ""}`}>
+              <Building stage={i} className="hidden w-[15rem] lg:right-[14%] xl:w-[17.5rem] lg:block" />
+              <div>
+                <h3 className="font-display text-6xl font-medium leading-[0.95] tracking-tight xl:text-7xl">{step.title}</h3>
+                <p className="mt-3 max-w-md text-lg leading-relaxed [text-wrap:pretty]">{step.text}</p>
+              </div>
+              <p className="max-w-sm text-xl font-semibold leading-snug [text-wrap:pretty] xl:text-[1.375rem]">
+                <span className="block font-normal">You get</span> {step.result}
+              </p>
             </li>
           ))}
         </ol>

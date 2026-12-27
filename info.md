@@ -75,13 +75,15 @@ The section ("Not built yet", code in `src/components/site/notbuilt/`) arrives a
 
 ## 3c. Process
 
-Heading: How a project runs.
+Heading: How a project runs. Sub: Three stages, and what you get from each one.
 
-1. **Discovery** — Understand your goals, users and constraints before writing code.
-2. **Planning** — Agree scope, architecture and a roadmap with clear milestones.
-3. **Development** — Build in short cycles, with working demos and regular progress updates.
-4. **Launch** — Test, deploy to production, and submit to the app stores.
-5. **Support** — Fix, maintain and improve the product after launch.
+| Stage | What happens | You get |
+|---|---|---|
+| Plan | We start with your goals, your users and your limits. No code is written until we agree what to build. | an agreed scope and a roadmap with clear milestones. |
+| Build | I work in short cycles, so you see the product grow and can change direction early. | working demos and regular progress updates. |
+| Launch | I test everything, put it live and submit it to the app stores. Then I keep fixing and improving it. | a live product, and support after launch. |
+
+The section is a staircase in the city's style: Plan, Build and Launch are three steps going up. The visitor's own building, "Your project" from the city, stands on each one: a dashed plan, half built with a crane, then open with a flag. On phones and tablets the stairs come first, then the three stages in the same colours. It has no animation. Code: `ProcessSection.tsx`, `processBuildings.ts` and `process.css` in `src/components/site/`.
 
 ## 4. Skills
 
