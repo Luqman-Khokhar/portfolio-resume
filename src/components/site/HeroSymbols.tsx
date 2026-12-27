@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MutableRefObject, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MutableRefObject, type RefObject } from "react";
 import { useFrame, useThree, type EventManager, type ThreeEvent } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -65,6 +65,8 @@ const SCROLL_RISE = 0.45;
 // Spring on the turn: slightly under-damped so a flip overshoots and settles.
 const TURN_STIFFNESS = 42;
 const TURN_DAMPING = 8.5;
+// Should a graphics driver never report its shaders as built, the scene is drawn anyway.
+const BUILD_CAP_MS = 4000;
 
 interface SymbolProps {
   slot: Slot;
@@ -233,7 +235,7 @@ function PortraitMask({ texture, portrait }: { texture: THREE.Texture; portrait:
   );
 }
 
-function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boolean; scroll: MotionValue<number>; stage: RefObject<HTMLElement>; copy: RefObject<HTMLElement> }) {
+function Rig({ still, ready, scroll, stage, copy, onBuilt }: { still: boolean; ready: boolean; scroll: MotionValue<number>; stage: RefObject<HTMLElement>; copy: RefObject<HTMLElement>; onBuilt: () => void }) {
   const target = useRef({ x: 0, y: 0 });
   const pointer = useRef({ x: 0, y: 0 });
   const copyEdge = useRef({ top: Infinity, right: 0 });
@@ -241,6 +243,11 @@ function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boo
   const invalidate = useThree((state) => state.invalidate);
   const size = useThree((state) => state.size);
   const canvas = useThree((state) => state.gl.domElement);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const asleep = useThree((state) => state.frameloop === "never");
+  const drawn = useRef(false);
 
   useLayoutEffect(() => {
     const el = copy.current;
@@ -259,11 +266,29 @@ function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boo
     return () => resized.disconnect();
   }, [size.width, size.height, canvas, copy, invalidate]);
 
-  // Draws one frame right now, compiling every shader, rather than waiting on an animation frame.
+  // Every shader is built beside the page. Drawing before that would make the page wait for them.
   useEffect(() => {
+    let gone = false;
+    let cap = 0;
+    const built = gl.compileAsync(scene, camera);
+    const late = new Promise((done) => (cap = window.setTimeout(done, BUILD_CAP_MS)));
+    void Promise.race([built, late]).then(() => {
+      window.clearTimeout(cap);
+      if (!gone) onBuilt();
+    });
+    return () => {
+      gone = true;
+      window.clearTimeout(cap);
+    };
+  }, [gl, scene, camera, onBuilt]);
+
+  // Then draws one frame right now, rather than waiting on an animation frame.
+  useEffect(() => {
+    if (asleep || drawn.current) return;
+    drawn.current = true;
     advance(performance.now());
     markSymbolsWarm();
-  }, [advance]);
+  }, [advance, asleep]);
 
   useEffect(() => {
     if (still) return;
@@ -319,6 +344,8 @@ interface HeroSymbolsProps {
 /** Tech symbols floating around the portrait. Decorative, lazy-loaded, and asleep while off screen. */
 export default function HeroSymbols({ canvas, stage, portrait, copy, scroll, still, ready }: HeroSymbolsProps) {
   const [visible, setVisible] = useState(true);
+  const [built, setBuilt] = useState(false);
+  const onBuilt = useCallback(() => setBuilt(true), []);
   const [mask, setMask] = useState<THREE.Texture | null>(null);
 
   // Nothing mounts before the mask is ready: without it the symbols would show through the portrait.
@@ -343,11 +370,11 @@ export default function HeroSymbols({ canvas, stage, portrait, copy, scroll, sti
       canvas={canvas}
       eventSource={stage}
       compute={computePointer}
-      // One frame is enough to compile everything; looping only starts once the preloader lifts.
-      frameloop={still || !ready ? "demand" : visible ? "always" : "never"}
+      // Nothing is drawn before the shaders are built. One frame is enough to warm up; looping only starts once the preloader lifts.
+      frameloop={!built ? "never" : still || !ready ? "demand" : visible ? "always" : "never"}
     >
       {mask && <PortraitMask texture={mask} portrait={portrait} />}
-      <Rig still={still} ready={ready} scroll={scroll} stage={stage} copy={copy} />
+      <Rig still={still} ready={ready} scroll={scroll} stage={stage} copy={copy} onBuilt={onBuilt} />
     </SymbolsCanvas>
   );
 }
