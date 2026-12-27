@@ -6,7 +6,8 @@ export const identity = {
   displayLines: ["LUQMAN", "KHOKHAR"],
   role: "Full Stack Software Engineer",
   location: "Daska City, Pakistan",
-  timeZone: "Asia/Karachi",
+  // Pakistan has no summer time.
+  utcOffset: 5,
   timeZoneLabel: "PKT",
   email: "mluqmangn@gmail.com",
   phone: "+92 3016630613",
