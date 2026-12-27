@@ -16,11 +16,13 @@ const SEAL_DRAWN_MS = 600;
 // A phone on its side has no room for them beside the copy and the portrait. The same window as in hero.css.
 const SHORT_QUERY = "(max-height: 540px) and (min-width: 480px)";
 
-const hasWebGL = () => {
+/** The canvas the symbols are drawn on, or null where WebGL2 does not work. Starting WebGL is slow, so the canvas that finds out is also the one that is used. */
+const startWebGL = () => {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    const canvas = document.createElement("canvas");
+    return canvas.getContext("webgl2", { alpha: true, antialias: true, depth: true, stencil: true, powerPreference: "high-performance" }) && canvas;
   } catch {
-    return false;
+    return null;
   }
 };
 
@@ -49,17 +51,19 @@ export function HeroStage({ ready }: { ready: boolean }) {
   const copy = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const short = useMediaQuery(SHORT_QUERY);
-  const [webgl] = useState(hasWebGL);
-  const symbols = webgl && !short;
-  const [warming, setWarming] = useState(false);
+  // Not known until the symbols are about to load: finding out starts WebGL, and that would hold up the first paint.
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>();
+  const symbols = canvas !== null && !short;
   const { scrollYProgress: p } = useScroll({ target: stage, offset: ["start start", "end start"] });
 
   useEffect(() => {
     if (!symbols) {
       markSymbolsWarm();
+      // The scene gives its canvas up when it goes, so it needs a new one when it comes back.
+      setCanvas((was) => was && undefined);
       return;
     }
-    const timer = window.setTimeout(() => setWarming(true), reduce || introSeen() ? 0 : SEAL_DRAWN_MS);
+    const timer = window.setTimeout(() => setCanvas(startWebGL()), reduce || introSeen() ? 0 : SEAL_DRAWN_MS);
     return () => window.clearTimeout(timer);
   }, [symbols, reduce]);
 
@@ -135,11 +139,11 @@ export function HeroStage({ ready }: { ready: boolean }) {
           </motion.div>
         </div>
 
-        {(warming || ready) && symbols && (
+        {canvas && symbols && (
           <div aria-hidden="true" className="absolute inset-0 z-30">
             <SymbolsBoundary>
               <Suspense fallback={null}>
-                <HeroSymbols stage={stage} portrait={portrait} copy={copy} scroll={p} still={!!reduce} ready={ready} />
+                <HeroSymbols canvas={canvas} stage={stage} portrait={portrait} copy={copy} scroll={p} still={!!reduce} ready={ready} />
               </Suspense>
             </SymbolsBoundary>
           </div>

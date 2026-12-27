@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MutableRefObject, type RefObject } from "react";
-import { Canvas, useFrame, useThree, type EventManager, type RootState, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type EventManager, type ThreeEvent } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import type { MotionValue } from "framer-motion";
 import { identity } from "@/data/portfolio";
 import { markSymbolsWarm } from "@/lib/symbolsWarm";
 import { AndroidRobot, AppleCard, FirebaseFlame, ModelPixels, NextCoin, NodeBlock, ReactAtom, TypeScriptTile } from "./heroSymbolModels";
+import { SymbolsCanvas } from "./SymbolsCanvas";
 
 type Point = [number, number];
 
@@ -305,9 +306,8 @@ const computePointer: EventManager<HTMLElement>["compute"] = (event, state) => {
   state.raycaster.setFromCamera(state.pointer, state.camera);
 };
 
-const attachPointer = (state: RootState) => state.setEvents({ compute: computePointer });
-
 interface HeroSymbolsProps {
+  canvas: HTMLCanvasElement;
   stage: RefObject<HTMLElement>;
   portrait: RefObject<HTMLImageElement>;
   copy: RefObject<HTMLElement>;
@@ -317,7 +317,7 @@ interface HeroSymbolsProps {
 }
 
 /** Tech symbols floating around the portrait. Decorative, lazy-loaded, and asleep while off screen. */
-export default function HeroSymbols({ stage, portrait, copy, scroll, still, ready }: HeroSymbolsProps) {
+export default function HeroSymbols({ canvas, stage, portrait, copy, scroll, still, ready }: HeroSymbolsProps) {
   const [visible, setVisible] = useState(true);
   const [mask, setMask] = useState<THREE.Texture | null>(null);
 
@@ -339,22 +339,15 @@ export default function HeroSymbols({ stage, portrait, copy, scroll, still, read
   if (!still && !mask) return null;
 
   return (
-    <Canvas
-      orthographic
-      flat
-      className="!absolute inset-0"
-      eventSource={stage as RefObject<HTMLElement>}
-      onCreated={attachPointer}
+    <SymbolsCanvas
+      canvas={canvas}
+      eventSource={stage}
+      compute={computePointer}
       // One frame is enough to compile everything; looping only starts once the preloader lifts.
       frameloop={still || !ready ? "demand" : visible ? "always" : "never"}
-      camera={{ zoom: 1, position: [0, 0, 1000], near: 1, far: 3000 }}
-      dpr={[1, 1.5]}
-      // Where the canvas is on the screen is read when it is needed, so measuring it again on every scroll of the page is wasted work.
-      resize={{ scroll: false }}
-      gl={{ antialias: true, alpha: true }}
     >
       {mask && <PortraitMask texture={mask} portrait={portrait} />}
       <Rig still={still} ready={ready} scroll={scroll} stage={stage} copy={copy} />
-    </Canvas>
+    </SymbolsCanvas>
   );
 }
