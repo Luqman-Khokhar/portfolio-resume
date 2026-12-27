@@ -89,17 +89,27 @@ function print(
   ctx.restore();
 }
 
+// The largest symbol is 0.28 of the window on a phone and 0.145 on anything wider, drawn at no more than 1.5 pixels per point (HeroSymbols.tsx)
+// and up to a fifth larger while it turns under the pointer.
+const longest = Math.max(window.screen.width, window.screen.height);
+const LARGEST = Math.max(Math.min(longest, 767) * 0.28, longest * 0.145) * Math.min(window.devicePixelRatio, 1.5) * 1.2;
+
 /** One side as a material. Everything outside the shape stays transparent, so the gold body shows as a rim. */
 function face(pixels: number, aspect: number, outline: Outline, paint: Paint) {
+  // Halved while it still has a pixel for each one on the screen. Drawn larger, the graphics chip would only halve it again itself.
+  let detail = 1;
+  while ((pixels * detail) / 2 >= LARGEST) detail /= 2;
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(pixels * aspect);
-  canvas.height = pixels;
+  const [w, h] = [Math.round(pixels * aspect), pixels];
+  canvas.width = Math.round(w * detail);
+  canvas.height = Math.round(h * detail);
   const ctx = canvas.getContext("2d");
   if (ctx) {
+    ctx.scale(canvas.width / w, canvas.height / h);
     ctx.beginPath();
-    outline(ctx, canvas.width, canvas.height);
+    outline(ctx, w, h);
     ctx.clip();
-    paint(ctx, canvas.width, canvas.height);
+    paint(ctx, w, h);
   }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
