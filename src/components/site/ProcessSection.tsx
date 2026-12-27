@@ -33,8 +33,8 @@ export function ProcessSection() {
 
         <ol className="ps lg:col-start-1 lg:row-start-1 lg:grid lg:items-end lg:pt-[26rem] lg:[grid-template-columns:calc((100%-2*var(--edge))/3+var(--edge))_1fr_calc((100%-2*var(--edge))/3+var(--edge))]">
           {process.map((step, i) => (
-            <li key={step.title} className={`ps-step ${STEPS[i]} flex flex-col justify-between gap-8 px-[--edge] py-9 max-lg:!min-h-0 max-lg:before:hidden max-lg:after:hidden max-lg:last:pb-24 lg:pb-28 lg:pt-7 ${i > 0 ? "lg:pl-9" : ""} ${i < 2 ? "lg:pr-14" : ""}`}>
-              <Building stage={i} className="hidden w-[15rem] lg:right-[14%] xl:w-[17.5rem] lg:block" />
+            <li key={step.title} className={`ps-step ${STEPS[i]} flex flex-col justify-between gap-8 px-[--edge] py-9 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-end md:max-lg:gap-10 max-lg:!min-h-0 max-lg:before:hidden max-lg:after:hidden max-lg:last:pb-24 lg:pb-28 lg:pt-7 ${i > 0 ? "lg:pl-9" : ""} ${i < 2 ? "lg:pr-14" : ""}`}>
+              <Building stage={i} className={`hidden w-[15rem] xl:w-[17.5rem] lg:block ${i < 2 ? "lg:right-[4.25rem]" : "lg:right-[calc(var(--edge)+2.75rem)]"}`} />
               <div>
                 <h3 className="font-display text-6xl font-medium leading-[0.95] tracking-tight xl:text-7xl">{step.title}</h3>
                 <p className="mt-3 max-w-md text-lg leading-relaxed [text-wrap:pretty]">{step.text}</p>

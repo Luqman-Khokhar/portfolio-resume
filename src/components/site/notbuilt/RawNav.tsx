@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { identity, navCta, navItems } from "@/data/portfolio";
 import { onRawMenu, type RawMenuState } from "@/lib/rawMenu";
+import { remScale } from "@/lib/scale";
 import { Crest } from "../Crest";
 import { clamp, ease, INK, lerp, LINK, tint } from "./theme";
 
@@ -13,7 +14,7 @@ const BITS: Bit[] = [
   { key: "menu", label: "Menu" },
 ];
 
-type Place = { raw: number; x: number; y: number; box?: { x: number; y: number; w: number; h: number } };
+type Place = { raw: number; x: number; y: number; f: number; box?: { x: number; y: number; w: number; h: number } };
 type Props = { bar: RefObject<HTMLElement>; hidden: boolean; onGo: (e: React.MouseEvent, href: string) => void; onMenu: () => void };
 
 /** The menu without its styling: a logo and a row of blue links that find their places again while the page is built. */
@@ -31,26 +32,32 @@ export function RawNav({ bar, hidden, onGo, onMenu }: Props) {
     };
 
     let places = new Map<string, Place>();
+    // The unstyled menu grows with the page on large monitors, and its links stand at the foot of the logo.
+    let scale = 1;
+    let foot = 60;
     const measure = () => {
       places = new Map();
-      let raw = 76;
+      scale = remScale();
+      const crest = real("logo")?.getBoundingClientRect();
+      if (crest) places.set("logo", { raw: 8, x: crest.left, y: crest.top, f: 0 });
+      foot = (crest?.height ?? 64) - 4 * scale;
+      let raw = 8 + (crest?.width ?? 58) + 10 * scale;
       for (const { key, label } of BITS) {
         const el = real(key);
         const r = el?.getBoundingClientRect();
         bit(key).hidden = !r?.width;
         if (!el || !r?.width) continue;
         const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
-        let x = r.right - widthOf("600 14px 'Funnel Sans'", label);
+        const f = 14 * scale;
+        let x = r.right - widthOf("600 14px 'Funnel Sans'", label) * scale;
         if (text) {
           const range = document.createRange();
           range.selectNodeContents(text);
           x = range.getBoundingClientRect().left;
         }
-        places.set(key, { raw, x, y: r.top + r.height / 2 - 7.5, box: key === "cv" || key === "cta" ? { x: r.left, y: r.top, w: r.width, h: r.height } : undefined });
-        raw += widthOf("16px 'Times New Roman', Times, serif", label) + 5;
+        places.set(key, { raw, x, y: r.top + r.height / 2 - 7.5 * scale, f, box: key === "cv" || key === "cta" ? { x: r.left, y: r.top, w: r.width, h: r.height } : undefined });
+        raw += (widthOf("16px 'Times New Roman', Times, serif", label) + 5) * scale;
       }
-      const crest = real("logo")?.getBoundingClientRect();
-      if (crest) places.set("logo", { raw: 8, x: crest.left, y: crest.top });
     };
 
     let now: RawMenuState | null = null;
@@ -67,7 +74,7 @@ export function RawNav({ bar, hidden, onGo, onMenu }: Props) {
         if (!p) return;
         const el = bit(key);
         const styled = type > i / 12 + 0.2;
-        el.style.transform = `translate(${lerp(p.raw, p.x, a).toFixed(2)}px, ${lerp(60, p.y, a).toFixed(2)}px) scale(${(lerp(16, 14, a) / 100).toFixed(5)})`;
+        el.style.transform = `translate(${lerp(p.raw, p.x, a).toFixed(2)}px, ${lerp(foot, p.y, a).toFixed(2)}px) scale(${(lerp(16 * scale, p.f, a) / 100).toFixed(5)})`;
         el.style.color = tint(LINK, INK, colour);
         el.classList.toggle("is-styled", styled);
         const outline = el.nextElementSibling as HTMLElement;
@@ -107,7 +114,7 @@ export function RawNav({ bar, hidden, onGo, onMenu }: Props) {
   return (
     <div ref={root} aria-hidden="true" data-on="false" className={`raw-menu text-ink ${hidden ? "invisible" : ""}`}>
       <a data-bit="logo" href="#home" tabIndex={-1} onClick={(e) => onGo(e, "#home")}>
-        <Crest className="h-16 w-auto" />
+        <Crest className="h-[--crest] w-auto" />
       </a>
       {BITS.map(({ key, label, href }) => (
         <span key={key} className="contents">

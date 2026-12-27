@@ -85,7 +85,7 @@ export function SkillsKeyboard() {
   const twoColumn = compact && sideBySide;
 
   const keysOf = (r: number) => (
-    <ul className={`flex flex-1 flex-wrap gap-2 ${compact ? "content-start" : "lg:flex-nowrap"}`}>
+    <ul className={`flex flex-1 flex-wrap gap-2 ${compact ? "content-start" : "xl:flex-nowrap"}`}>
       {ROWS[r].proofs.map((p, c) => {
         const at = { row: r, col: c };
         const ripple = ripples[r];
@@ -142,7 +142,7 @@ export function SkillsKeyboard() {
               >
                 {compact ? (
                   <>
-                    <div role="group" aria-label="Skill layers" className="grid grid-cols-6 gap-1.5">
+                    <div role="group" aria-label="Skill layers" className="grid grid-cols-6 gap-1 [container-type:inline-size] min-[360px]:gap-1.5">
                       {ROWS.map((rw, r) => (
                         <button
                           key={rw.category}
@@ -153,7 +153,7 @@ export function SkillsKeyboard() {
                             setRow(r);
                             setHot(null);
                           }}
-                          className="keycap-mod min-h-11 rounded-lg [@media(max-height:480px)]:min-h-9 px-0.5 font-mono text-[0.8125rem] uppercase tracking-[0.04em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey"
+                          className="keycap-mod min-h-11 rounded-lg [@media(max-height:480px)]:min-h-10 px-0.5 font-mono text-[clamp(0.6875rem,4.3cqw,0.8125rem)] uppercase tracking-[clamp(0em,(100cqw-18.5rem)/20,0.04em)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey"
                         >
                           {rw.short}
                         </button>
@@ -178,7 +178,7 @@ export function SkillsKeyboard() {
                 ) : (
                   ROWS.map((rw, r) => (
                     <div key={rw.category} role="group" aria-label={rw.category} className="flex items-stretch gap-2">
-                      <div aria-hidden="true" className="keycap-mod flex w-28 shrink-0 items-end rounded-xl px-3 pb-2 font-mono text-[0.8125rem] uppercase leading-tight tracking-[0.1em] lg:w-44 2xl:w-52">
+                      <div aria-hidden="true" className="keycap-mod flex w-28 shrink-0 items-end rounded-xl px-3 pb-2 font-mono text-[0.8125rem] uppercase leading-tight tracking-[0.1em] xl:w-44 2xl:w-52">
                         {rw.category}
                       </div>
                       {keysOf(r)}

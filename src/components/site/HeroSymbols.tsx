@@ -72,10 +72,12 @@ interface SymbolProps {
   ready: boolean;
   scroll: MotionValue<number>;
   pointer: MutableRefObject<{ x: number; y: number }>;
+  /** Top and right edge of the copy on the canvas: a symbol in its column stays above it. */
+  copyEdge: MutableRefObject<{ top: number; right: number }>;
   stage: RefObject<HTMLElement>;
 }
 
-function FloatingSymbol({ slot, index, still, ready, scroll, pointer, stage }: SymbolProps) {
+function FloatingSymbol({ slot, index, still, ready, scroll, pointer, copyEdge, stage }: SymbolProps) {
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const spinner = useRef<THREE.Group>(null);
@@ -96,6 +98,8 @@ function FloatingSymbol({ slot, index, still, ready, scroll, pointer, stage }: S
     if (!o || !i) return;
     const { width: W, height: H } = state.size;
     const size = placed.size * W;
+    const { top, right } = copyEdge.current;
+    const homeY = placed.x * W - size / 2 < right ? Math.min(placed.y, (top - size / 2) / H) : placed.y;
     const t = state.clock.elapsedTime;
     // The scene is drawn under the preloader to warm up, so the entrance is timed from the reveal.
     if (ready && revealedAt.current === null) revealedAt.current = t;
@@ -113,7 +117,7 @@ function FloatingSymbol({ slot, index, still, ready, scroll, pointer, stage }: S
     o.position.set(
       (bend(startX, viaX, placed.x, enter) - 0.5) * W - pointer.current.x * slot.depth * 22,
       // Rises faster than the page, so the symbols leave before the portrait does.
-      (0.5 - bend(startY, viaY, placed.y, enter)) * H + H * SCROLL_RISE * p * slot.depth + bob * size * 0.05 + pointer.current.y * slot.depth * 14,
+      (0.5 - bend(startY, viaY, homeY, enter)) * H + H * SCROLL_RISE * p * slot.depth + bob * size * 0.05 + pointer.current.y * slot.depth * 14,
       THREE.MathUtils.lerp(PORTRAIT_Z - size, slot.depth * 200, forward)
     );
 
@@ -203,13 +207,21 @@ function PortraitMask({ texture, portrait }: { texture: THREE.Texture; portrait:
 
   useLayoutEffect(() => {
     const img = portrait.current;
-    if (!mesh.current || !img) return;
-    // Layout boxes, not bounding rects: the portrait may still be mid-entrance (moved and scaled) when this runs.
-    const at = layoutOrigin(img);
-    const box = layoutOrigin(canvas);
-    const [w, h] = [img.offsetWidth, img.offsetHeight];
-    mesh.current.position.set(at.x + w / 2 - box.x - canvas.offsetWidth / 2, box.y + canvas.offsetHeight / 2 - at.y - h / 2, PORTRAIT_Z);
-    mesh.current.scale.set(w, h, 1);
+    if (!img) return;
+    const cover = () => {
+      if (!mesh.current) return;
+      // Layout boxes, not bounding rects: the portrait may still be mid-entrance (moved and scaled) when this runs.
+      const at = layoutOrigin(img);
+      const box = layoutOrigin(canvas);
+      const [w, h] = [img.offsetWidth, img.offsetHeight];
+      mesh.current.position.set(at.x + w / 2 - box.x - canvas.offsetWidth / 2, box.y + canvas.offsetHeight / 2 - at.y - h / 2, PORTRAIT_Z);
+      mesh.current.scale.set(w, h, 1);
+    };
+    cover();
+    // The portrait's own size follows the name and the copy, also when the canvas stays as it is.
+    const resized = new ResizeObserver(cover);
+    resized.observe(img);
+    return () => resized.disconnect();
   }, [size.width, size.height, canvas, portrait]);
 
   return (
@@ -220,10 +232,31 @@ function PortraitMask({ texture, portrait }: { texture: THREE.Texture; portrait:
   );
 }
 
-function Rig({ still, ready, scroll, stage }: { still: boolean; ready: boolean; scroll: MotionValue<number>; stage: RefObject<HTMLElement> }) {
+function Rig({ still, ready, scroll, stage, copy }: { still: boolean; ready: boolean; scroll: MotionValue<number>; stage: RefObject<HTMLElement>; copy: RefObject<HTMLElement> }) {
   const target = useRef({ x: 0, y: 0 });
   const pointer = useRef({ x: 0, y: 0 });
+  const copyEdge = useRef({ top: Infinity, right: 0 });
   const advance = useThree((state) => state.advance);
+  const invalidate = useThree((state) => state.invalidate);
+  const size = useThree((state) => state.size);
+  const canvas = useThree((state) => state.gl.domElement);
+
+  useLayoutEffect(() => {
+    const el = copy.current;
+    if (!el) return;
+    const measure = () => {
+      const at = layoutOrigin(el);
+      const box = layoutOrigin(canvas);
+      copyEdge.current = { top: at.y - box.y, right: at.x - box.x + el.offsetWidth };
+      invalidate();
+    };
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(el);
+    // The copy stands at the foot of its column, which follows the height of the window while the canvas may not.
+    if (el.parentElement) resized.observe(el.parentElement);
+    return () => resized.disconnect();
+  }, [size.width, size.height, canvas, copy, invalidate]);
 
   // Draws one frame right now, compiling every shader, rather than waiting on an animation frame.
   useEffect(() => {
@@ -249,7 +282,7 @@ function Rig({ still, ready, scroll, stage }: { still: boolean; ready: boolean; 
   return (
     <>
       {SLOTS.map((slot, i) => (
-        <PlacedSymbol key={slot.name} slot={slot} index={i} still={still} ready={ready} scroll={scroll} pointer={pointer} stage={stage} />
+        <PlacedSymbol key={slot.name} slot={slot} index={i} still={still} ready={ready} scroll={scroll} pointer={pointer} copyEdge={copyEdge} stage={stage} />
       ))}
     </>
   );
@@ -277,13 +310,14 @@ const attachPointer = (state: RootState) => state.setEvents({ compute: computePo
 interface HeroSymbolsProps {
   stage: RefObject<HTMLElement>;
   portrait: RefObject<HTMLImageElement>;
+  copy: RefObject<HTMLElement>;
   scroll: MotionValue<number>;
   still: boolean;
   ready: boolean;
 }
 
 /** Tech symbols floating around the portrait. Decorative, lazy-loaded, and asleep while off screen. */
-export default function HeroSymbols({ stage, portrait, scroll, still, ready }: HeroSymbolsProps) {
+export default function HeroSymbols({ stage, portrait, copy, scroll, still, ready }: HeroSymbolsProps) {
   const [visible, setVisible] = useState(true);
   const [mask, setMask] = useState<THREE.Texture | null>(null);
 
@@ -320,7 +354,7 @@ export default function HeroSymbols({ stage, portrait, scroll, still, ready }: H
       gl={{ antialias: true, alpha: true }}
     >
       {mask && <PortraitMask texture={mask} portrait={portrait} />}
-      <Rig still={still} ready={ready} scroll={scroll} stage={stage} />
+      <Rig still={still} ready={ready} scroll={scroll} stage={stage} copy={copy} />
     </Canvas>
   );
 }

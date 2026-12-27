@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "framer-motion";
 import type { TableCard } from "@/data/portfolio";
+import { menuHeight, remScale } from "@/lib/scale";
 import { CardFace } from "./DeckCard";
 import { EASE_OUT, useMediaQuery } from "./primitives";
 
@@ -26,8 +27,8 @@ const spreadOf = (cardWidth: number, count: number) =>
 /** Which skill's project cards are showing, and where. A mouse carries them along; touch and keyboard pin them to the skill. */
 export function useSkillCards() {
   const reduce = useReducedMotion();
-  const wide = useMediaQuery("(min-width: 768px)");
-  const cardWidth = wide ? 168 : 104;
+  const wide = useMediaQuery("(min-width: 768px) and (min-height: 541px)");
+  const cardWidth = wide ? Math.round(168 * remScale()) : 104;
 
   const [open, setOpen] = useState<SkillProof | null>(null);
   const openRef = useRef<SkillProof | null>(null);
@@ -48,7 +49,9 @@ export function useSkillCards() {
     const height = cardWidth * CARD_RATIO;
     const above = upper - height - GAP;
     const left = clamp(middle - width / 2, EDGE, window.innerWidth - width - EDGE);
-    const top = clamp(above >= EDGE ? above : lower + GAP, EDGE, window.innerHeight - height - EDGE);
+    // Never under the menu.
+    const ceiling = menuHeight() + EDGE / 2;
+    const top = clamp(above >= ceiling ? above : lower + GAP, ceiling, window.innerHeight - height - EDGE);
     if (jump) {
       x.jump(left);
       y.jump(top);

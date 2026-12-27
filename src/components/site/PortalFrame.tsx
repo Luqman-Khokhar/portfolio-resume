@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { portal } from "@/data/portfolio";
 import { createTornPaint } from "@/lib/tornPaint";
 import { OrnateFrame } from "./OrnateFrame";
+import { menuHeight, remScale } from "@/lib/scale";
 import { NAV_TONE_EVENT } from "./primitives";
 
 // Where each part of the scene plays, as shares of the pinned scroll.
@@ -20,14 +21,13 @@ const BORDER_Y = 15 / 500;
 // Past the screen edge, so the notched corners are gone by the time the scene unpins.
 const COVER_MARGIN = 1.3;
 const PAINT_REACH = 0.55;
-// Where the nav marks sit, from the top corner of the screen.
-const NAV_MARK = { x: 56, y: 48 };
 
 const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-const FRAME_SIZE = "relative aspect-[4/5] h-[min(68svh,calc((100vw-2.5rem)*1.25))]";
-const FRAME_TEXT = "absolute inset-[14%] grid place-items-center text-balance text-center font-display text-[clamp(1.9rem,6.4svh,3.9rem)] font-medium leading-[1.04] tracking-tight text-ink";
+// In the middle of the screen, and never tall enough to reach under the menu.
+const FRAME_SIZE = "relative aspect-[4/5] h-[min(68svh,calc(100svh-2*var(--menu)-1rem),calc((100vw-2.5rem)*1.25))] [container-type:inline-size]";
+const FRAME_TEXT = "absolute inset-[14%] grid place-items-center text-balance text-center font-display text-[min(clamp(1.9rem,6.4svh,max(62.4px,5.77svh)),15.5cqw)] font-medium leading-[1.04] tracking-tight text-ink";
 
 /** Reads a theme color token as the 0–1 rgb the shader wants. */
 function tokenRgb(token: string): [number, number, number] {
@@ -66,7 +66,10 @@ function ScrollPortal() {
     if (!stageEl || !frameEl || !canvasEl) return;
     const paint = createTornPaint(canvasEl, tokenRgb("--paper"));
 
+    // Where the nav marks sit, from the top corner of the screen.
+    let mark = { x: 0, y: 0 };
     const measure = () => {
+      mark = { x: 56 * remScale(), y: menuHeight() / 2 };
       const innerW = frameEl.offsetWidth * (1 - BORDER_X * 2);
       const innerH = frameEl.offsetHeight * (1 - BORDER_Y * 2);
       cover.current = COVER_MARGIN * Math.max(stageEl.offsetWidth / innerW, stageEl.offsetHeight / innerH);
@@ -110,7 +113,7 @@ function ScrollPortal() {
       stageEl.dataset.tone = spread * PAINT_REACH > box.top - home.top + borderY ? "light" : "dark";
       // Paint grows as a distance from the frame's inner rectangle, and its torn streaks run out to the full spread.
       const inner = { left: box.left - home.left + borderX, top: box.top - home.top + borderY };
-      const markGap = Math.hypot(Math.max(inner.left - NAV_MARK.x, 0), Math.max(inner.top - NAV_MARK.y, 0));
+      const markGap = Math.hypot(Math.max(inner.left - mark.x, 0), Math.max(inner.top - mark.y, 0));
       setNavTone(spread > markGap ? "light" : "dark");
     };
     const seen = new IntersectionObserver(([entry]) => {
@@ -143,7 +146,7 @@ function ScrollPortal() {
         </motion.div>
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-6 left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center gap-2 text-paper transition-colors duration-300 group-data-[tone=light]:text-ink"
+          className="pointer-events-none absolute inset-x-0 bottom-[clamp(0.75rem,3svh,1.5rem)] z-[2] flex flex-col items-center gap-2 text-paper transition-colors duration-300 group-data-[tone=light]:text-ink"
           style={{ opacity: cueOpacity, y: cueY }}
         >
           <span className="flex items-baseline gap-1 whitespace-nowrap text-sm leading-none">

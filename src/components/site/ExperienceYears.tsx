@@ -7,7 +7,7 @@ import { EASE, Reveal } from "./primitives";
 function YearRoller({ year }: { year: string }) {
   const reduce = useReducedMotion();
   return (
-    <span aria-hidden="true" className="flex overflow-hidden font-display text-[min(14.5vw,20rem)] font-bold leading-[0.8]">
+    <span aria-hidden="true" className="flex overflow-hidden font-display text-[min(14.5vw,19rem)] font-bold leading-[0.8]">
       {year.split("").map((digit, i) => (
         <span key={i} className="relative inline-block">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -48,15 +48,15 @@ export function ExperienceYears() {
   return (
     <section id="experience" className="sheet-edge relative bg-paper text-ink">
       <div className="mx-auto grid max-w-[100rem] gap-x-10 px-4 pb-16 pt-24 sm:px-6 md:grid-cols-12 md:pb-24 md:pt-32">
-        <div className="md:col-span-6">
-          <div className="md:sticky md:top-24">
+        <div className="md:col-span-5 lg:col-span-6">
+          <div className="md:sticky md:top-[--menu]">
             <h2 className="eyebrow mb-4 text-ink/70 md:mb-6">Experience</h2>
             <p className="mb-8 max-w-md text-lg leading-relaxed md:mb-10">{experienceIntro}</p>
             <div className="hidden md:block"><YearRoller year={experience[active].year} /></div>
           </div>
         </div>
 
-        <ol className="md:col-span-6">
+        <ol className="md:col-span-7 lg:col-span-6">
           {experience.map((job, i) => (
             <li key={job.company}>
               <article ref={(el) => { refs.current[i] = el; }} className="border-t border-ink/25 py-10 md:py-12">

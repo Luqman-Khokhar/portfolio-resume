@@ -51,19 +51,21 @@ export type Layouts = { wide: boolean; plain: PlainPage; built: Page; store: Sto
 export type Size = { rw: number; rh: number; extra: number; menu: number };
 export type Dims = { W: number; H: number; Z: number; wide: boolean; menu: number; extra: number };
 
-/** The drawing's own size. Very short screens and tablets get a drawing that is scaled to fit. */
+/** The drawing's own size. Very short screens and tablets get a drawing that is scaled to fit, and large monitors one that is scaled up. */
 export function dimsOf({ rw, rh, extra, menu }: Size): Dims {
   const short = rh < 560 ? rh / 560 : 1;
   const wide = rw / short >= 780 && rw / rh > 1.05;
-  const Z = wide ? Math.min(short, rw / 900) : rw > 560 ? Math.max(short, Math.min(rw / 560, rh / 700)) : short;
+  const large = Math.min(rw / 1900, rh / 1000);
+  const Z = wide ? (large > 1 ? large : Math.min(short, rw / 900)) : rw > 560 ? Math.max(short, Math.min(rw / 560, rh / 700)) : short;
   return { W: rw / Z, H: rh / Z, Z, wide, menu: menu / Z, extra: extra / Z };
 }
 
 /** The section's progress bar, in real pixels under the menu. Upright in the empty right margin; on phones flat, below everything else. */
 export function progressBar({ rw, rh, menu }: Size, { wide, Z }: Dims) {
   const room = rh - menu;
-  const long = wide ? clamp(room * 0.18, 72, 150) : 96;
-  return wide ? { x: rw * 0.9775 - 1.5, y: (room - long) / 2, w: 3, h: long } : { x: (rw - long) / 2, y: room - 6.5 * Z - 1.5, w: long, h: 3 };
+  const large = Math.max(1, Z);
+  const long = wide ? clamp(room * 0.18, 72, 150 * large) : 96;
+  return wide ? { x: rw * 0.9775 - 1.5 * large, y: (room - long) / 2, w: 3 * large, h: long } : { x: (rw - long) / 2, y: room - 6.5 * Z - 1.5, w: long, h: 3 };
 }
 
 const HEADLINE_GAP = 0.24;

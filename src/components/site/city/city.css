@@ -9,12 +9,12 @@
 .ct-far { z-index: 1; }
 .ct-plane { position: absolute; z-index: 5; left: 0; top: calc(var(--u) * 96); width: calc(var(--u) * 150); pointer-events: none; animation: ct-fly 52s -21.8s linear infinite; }
 .ct-mid { z-index: 6; }
-.ct-night { position: absolute; z-index: 10; inset: calc(var(--u) * -900) calc(var(--u) * -900) 0; background: #020f1c; opacity: 0; pointer-events: none; transition: opacity 0.3s ease-out; will-change: opacity; }
+.ct-night { position: absolute; z-index: 10; inset: calc(var(--u) * -900) calc(var(--u) * (-900 - var(--more))) 0; background: #020f1c; opacity: 0; pointer-events: none; transition: opacity 0.3s ease-out; will-change: opacity; }
 .ct-beam { position: absolute; z-index: 12; left: 0; top: 0; width: 100%; height: 100%; max-width: none; overflow: visible; opacity: 0; pointer-events: none; transition: opacity 0.3s ease-out; will-change: opacity; }
 .ct-row { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .ct-row-front { z-index: 30; }
 .ct-traffic { position: absolute; z-index: 41; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 88); pointer-events: none; }
-.ct-night-road { z-index: 45; inset: auto calc(var(--u) * -900) 0; height: calc(var(--u) * 88); }
+.ct-night-road { z-index: 45; inset: auto calc(var(--u) * (-900 - var(--more))) 0; height: calc(var(--u) * 88); }
 .ct .ct-b {
   position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h));
   margin: 0; border: 0; padding: 0; background: none; pointer-events: none; transform-origin: 50% 100%; will-change: scale, filter;
@@ -49,17 +49,18 @@
 .ct .ct-enter { background: hsl(var(--honey)); color: hsl(var(--ink)); }
 
 /* ---------- small life ---------- */
-.ct-lane { position: absolute; display: grid; left: calc(var(--u) * -500); top: calc(var(--u) * 20); height: 0; animation: ct-left var(--t) linear infinite; will-change: transform; }
+.ct-lane { position: absolute; display: grid; left: calc(var(--u) * (-500 - var(--more))); top: calc(var(--u) * 20); height: 0; animation: ct-left var(--t) linear infinite; will-change: transform; }
 .ct-lane.ct-back { animation-name: ct-right; }
 /* People bob up and down while their lane slides: two movements on one layer. */
 .ct-lane.ct-walk { animation: ct-left var(--t) linear infinite, ct-step 0.42s ease-in-out infinite alternate; }
 .ct-lane.ct-walk.ct-back { animation-name: ct-right, ct-step; }
 .ct-lane.ct-near { z-index: 2; }
 .ct-lane img { grid-area: 1 / 1; place-self: start; max-width: none; height: auto; }
+@media not all and (min-aspect-ratio: 21/10) { .ct-lane .ct-third { display: none; } }
 @keyframes ct-left { to { transform: translateX(calc(var(--u) * -2400)); } }
 @keyframes ct-right { from { transform: translateX(calc(var(--u) * -2400)); } }
 @keyframes ct-step { to { translate: 0 calc(var(--u) * -2.2); } }
-@keyframes ct-fly { from { transform: translateX(calc(var(--u) * -760)); } to { transform: translateX(calc(var(--u) * 2300)); } }
+@keyframes ct-fly { from { transform: translateX(calc(var(--u) * (-760 - var(--more)))); } to { transform: translateX(calc(var(--u) * (2300 + var(--more)))); } }
 .ct-flag, .ct-cross, .ct-moon, .ct-corner, .ct-lift { transform-box: fill-box; transform-origin: 50% 50%; }
 .ct-flag { transform-origin: 0 50%; animation: ct-wave 2.2s ease-in-out infinite; }
 @keyframes ct-wave { 0%, 100% { transform: none; } 30% { transform: skewY(7deg) scaleX(0.9); } 75% { transform: skewY(-5deg); } }
@@ -103,58 +104,59 @@
 
 /* ---------- rooms ---------- */
 html.ct-locked { overflow: hidden; }
-.ct-house { position: fixed; inset: 0; z-index: 88; overflow: hidden; overflow: clip; visibility: hidden; pointer-events: none; font: 500 17px/1.45 "General Sans", system-ui, sans-serif; }
+.ct-house { position: fixed; inset: 0; z-index: 88; overflow: hidden; overflow: clip; visibility: hidden; pointer-events: none; font: 500 1.0625rem/1.45 "General Sans", system-ui, sans-serif; }
 .ct-house[data-open] { pointer-events: auto; visibility: visible; }
 .ct-house svg text { font-family: "Melodrama", serif; font-weight: 700; text-anchor: middle; }
 .ct-house svg { display: block; max-width: none; }
 .ct-room::-webkit-scrollbar { display: none; }
-.ct-room { position: absolute; inset: 0; visibility: hidden; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; color: var(--text); --foot: clamp(92px, 17vh, 170px); --free: calc(100vh - var(--foot) - clamp(52px, 10vh, 116px)); }
-@supports (height: 1dvh) { .ct-room { --free: calc(100dvh - var(--foot) - clamp(52px, 10vh, 116px)); } }
+.ct-room { position: absolute; inset: 0; visibility: hidden; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; color: var(--text); --foot: clamp(92px, 17vh, 10.625rem); --free: calc(100vh - var(--foot) - clamp(52px, 10vh, 7.25rem)); }
+@supports (height: 1dvh) { .ct-room { --free: calc(100dvh - var(--foot) - clamp(52px, 10vh, 7.25rem)); } }
 .ct-room[data-shown] { visibility: visible; }
-.ct-inside { position: relative; height: 100%; overflow-x: clip; }
+.ct-inside { position: relative; display: grid; min-height: 100%; grid-template-rows: auto 1fr; overflow-x: clip; }
 .ct-wall { position: absolute; inset: 0; background: var(--wall); }
-.ct-wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--foot); height: clamp(26px, 5vh, 54px); background: var(--skirting); }
+.ct-wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--foot); height: clamp(26px, 5vh, 3.375rem); background: var(--skirting); }
 .ct-floor { position: absolute; left: 0; right: 0; bottom: 0; height: var(--foot); background: var(--rug, none) 0 100% / auto 74% repeat-x var(--floor); }
 .ct-things { position: absolute; left: 0; bottom: calc(var(--foot) * 0.34); width: auto; height: calc(var(--foot) * 1.02); overflow: visible; }
-.ct-hang { position: absolute; left: 52.4%; top: 0; width: clamp(40px, 3.8vw, 72px); height: auto; transform-origin: 50% 0; }
-.ct-plan { position: relative; display: grid; grid-template-columns: 57fr 43fr; height: 100%; padding: clamp(22px, 4vh, 52px) clamp(20px, 2.8vw, 48px) calc(var(--foot) + clamp(30px, 6vh, 64px)); }
-.ct-pics { display: flex; min-width: 0; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding-right: 9%; }
-.ct-main { position: relative; flex: none; will-change: transform; width: min(100%, (var(--free) - 92px) * 1.6); aspect-ratio: var(--ratio); transform-origin: 0 0; background: 50% 0 / cover no-repeat; }
+.ct-hang { position: absolute; left: 52.4%; top: 0; width: clamp(40px, 3.8vw, 4.5rem); height: auto; transform-origin: 50% 0; }
+.ct-plan { position: relative; display: grid; grid-template-columns: 57fr 43fr; padding: clamp(22px, 4vh, 3.25rem) clamp(20px, 2.8vw, 3rem) calc(var(--foot) + clamp(30px, 6vh, 4rem)); }
+.ct-pics { display: flex; min-width: 0; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 0.875rem; padding-right: 9%; }
+.ct-main { position: relative; flex: none; will-change: transform; width: min(100%, (var(--free) - 5.75rem) * 1.6); aspect-ratio: var(--ratio); transform-origin: 0 0; background: 50% 0 / cover no-repeat; }
 .ct-main.ct-tall { width: min(100%, var(--free) * var(--ratio)); }
 .ct-main.ct-shape { width: min(100%, (var(--free) - 20px) * var(--ratio)); }
 .ct-main > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
 .ct-main > img { opacity: 0; transition: opacity 0.24s ease-out; }
 .ct-main > img[data-shown="true"] { opacity: 1; }
-.ct-frame, .ct-extra { box-shadow: 0 0 0 clamp(5px, 0.55vw, 9px) var(--frame, #f7b836); }
-.ct-pics.ct-duo { flex-direction: row; gap: clamp(20px, 2.2vw, 40px); }
+.ct-frame, .ct-extra { box-shadow: 0 0 0 clamp(5px, 0.55vw, 0.5625rem) var(--frame, #f7b836); }
+.ct-pics.ct-duo { flex-direction: row; gap: clamp(20px, 2.2vw, 2.5rem); }
 .ct-duo .ct-main { width: min(42%, var(--free) * var(--ratio)); }
 .ct-extra { display: block; min-width: 0; object-fit: cover; }
-.ct-extra.ct-wide { flex: 1; aspect-ratio: 1.6; }
+.ct-extra.ct-wide { flex: 1; max-width: calc(var(--free) * 1.6); aspect-ratio: 1.6; }
 .ct-extra.ct-high { width: min(42%, (var(--free) - 16px) * 0.4617); aspect-ratio: 0.4617; }
-.ct-choice { display: flex; gap: 14px; margin-top: 10px; }
-.ct-choice button { width: 104px; height: 62px; overflow: hidden; box-shadow: 0 0 0 3px var(--skirting); }
+.ct-choice { display: flex; gap: 0.875rem; margin-top: 0.625rem; }
+.ct-choice button { width: 6.5rem; height: 3.875rem; overflow: hidden; box-shadow: 0 0 0 3px var(--skirting); }
 .ct-choice button[aria-pressed="true"] { box-shadow: 0 0 0 3px #f7b836; }
 .ct-choice button:focus-visible { outline: 3px solid var(--text); outline-offset: 5px; }
 .ct-choice img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.ct-story { align-self: center; min-width: 0; padding-right: clamp(0px, 1vw, 20px); font-size: clamp(17px, 1.28vw, 23px); }
-.ct-story h2 { font: 700 clamp(38px, min(4.5vw, 8.4vh), 84px) / 1 "Melodrama", serif; letter-spacing: -0.01em; }
+.ct-story { align-self: center; min-width: 0; padding-right: clamp(0px, 1vw, 1.25rem); font-size: clamp(1.0625rem, min(1.28vw, 2.6vh), 1.4375rem); }
+.ct-story h2 { font: 700 clamp(2.375rem, min(4.5vw, 8.4vh), 5.25rem) / 1 "Melodrama", serif; letter-spacing: -0.01em; }
 .ct-story p { max-width: 34em; margin-top: 0.75em; }
 .ct-story .ct-part { font-weight: 600; }
 .ct-story ul { margin-top: 0.8em; }
 .ct-story li { position: relative; margin-top: 0.22em; padding-left: 1.35em; }
 .ct-story li::before { content: ""; position: absolute; left: 0; top: 0.46em; width: 0.55em; height: 0.55em; background: var(--accent); }
-.ct-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(14px, 2.4vh, 26px); }
-.ct-btn { min-height: 48px; padding: 15px 20px; background: var(--button); color: var(--button-text); font: 600 17px/1.06 "General Sans", system-ui, sans-serif; text-align: center; transition: transform 0.16s ease-out; }
+.ct-links { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: clamp(14px, 2.4vh, 1.625rem); }
+.ct-btn { min-height: 3rem; padding: 0.9375rem 1.25rem; background: var(--button); color: var(--button-text); font: 600 1.0625rem/1.06 "General Sans", system-ui, sans-serif; text-align: center; transition: transform 0.16s ease-out; }
 .ct-btn:active { transform: scale(0.97); }
 .ct-btn:focus-visible { outline: 3px solid var(--accent, #f6f2ea); outline-offset: 3px; }
 @media (hover: hover) { .ct-btn:hover { transform: translateY(-2px); } }
-.ct-leave { position: absolute; z-index: 3; top: clamp(16px, 2.6vh, 30px); right: clamp(16px, 2.8vw, 48px); }
-.ct-next { position: absolute; z-index: 3; right: clamp(16px, 2.8vw, 48px); bottom: calc((var(--foot) - 48px) / 2); background: #f7b836; color: hsl(var(--ink)); }
-@media (min-width: 900px) { .ct-story { margin-top: 48px; } }
-@media (max-width: 899px) {
+.ct-leave { position: absolute; z-index: 3; top: clamp(16px, 2.6vh, 1.875rem); right: clamp(16px, 2.8vw, 3rem); }
+.ct-next { position: absolute; z-index: 3; right: clamp(16px, 2.8vw, 3rem); bottom: calc((var(--foot) - 3rem) / 2); background: #f7b836; color: hsl(var(--ink)); }
+@media (min-width: 900px) { .ct-story { margin-top: 3rem; } }
+/* Narrow and upright windows: everything in one column. */
+@media (max-width: 899px) and (min-height: 541px), (max-width: 479px), (max-width: 1199px) and (orientation: portrait) {
   .ct-room { --foot: 132px; }
-  .ct-inside { height: auto; min-height: 100%; }
-  .ct-plan { display: block; height: auto; padding: 14px 16px calc(var(--foot) + 78px); }
+  .ct-inside { display: block; }
+  .ct-plan { display: block; padding: 14px 16px calc(var(--foot) + 78px); }
   .ct-pics { padding: 0; }
   .ct-main, .ct-main.ct-tall { width: min(100%, 430px); }
   .ct-main.ct-shape { width: min(82%, 340px); }
@@ -169,12 +171,29 @@ html.ct-locked { overflow: hidden; }
   .ct-leave { position: static; }
   .ct-next { bottom: 14px; }
 }
-@media (min-width: 600px) and (max-width: 899px) {
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 541px), (min-width: 600px) and (max-width: 1199px) and (orientation: portrait) {
   .ct-main.ct-tall { width: min(100%, 520px); }
   .ct-main.ct-frame { max-width: none; }
   .ct-story { font-size: 20px; }
   .ct-story p { max-width: none; }
 }
+/* A phone on its side: the picture stays put on the left while its story scrolls on the right. */
+@media (max-height: 540px) and (min-width: 480px) and (orientation: landscape) {
+  .ct-room { --foot: 5rem; --free: calc(100vh - 5.5rem); }
+  .ct-inside { display: block; }
+  .ct-top { position: sticky; top: 0; z-index: 4; padding: 0.25rem 1rem; background: var(--wall); text-align: right; }
+  .ct-leave { position: static; }
+  .ct-btn { min-height: 2.75rem; padding: 0.75rem 1.125rem; font-size: 1rem; }
+  .ct-plan { grid-template-columns: 44fr 56fr; gap: 1.75rem; padding: 0.75rem 1rem calc(var(--foot) + 1.75rem); }
+  .ct-pics { position: sticky; top: 4rem; align-self: start; padding: 0.375rem; }
+  .ct-story { align-self: start; margin-top: 0; }
+  .ct-story h2 { font-size: 2.25rem; }
+  .ct-pics.ct-duo { gap: 0.875rem; }
+  .ct-duo .ct-main, .ct-extra.ct-high { width: min(47%, var(--free) * 0.4617); }
+  .ct-next { bottom: calc((var(--foot) - 2.75rem) / 2); }
+  .ct-house .ct-hang { display: none; }
+}
+@supports (height: 1dvh) { @media (max-height: 540px) and (min-width: 480px) and (orientation: landscape) { .ct-room { --free: calc(100dvh - 5.5rem); } } }
 
 /* Phones and tablets: the bar carries the button, and nothing leans with the mouse. */
 @media (max-width: 1099px) {
@@ -184,6 +203,11 @@ html.ct-locked { overflow: hidden; }
   .ct-told :is(strong, b) { display: block; }
   .ct-told strong { margin-bottom: 0.2em; white-space: normal; }
   .ct .is-told .ct-enter { display: block; }
+}
+@media (max-width: 1099px) and (orientation: landscape) {
+  .ct-told strong { display: inline; margin: 0 0.4em 0 0; font-size: 1.35em; }
+  .ct-told b { display: inline; }
+  .ct .ct-enter { min-height: 2.75rem; padding: 0.625rem 1.125rem; }
 }
 /* Fingers get the button too where the whole city fits, as on a tablet held sideways. */
 @media (hover: none) and (min-width: 1100px) {

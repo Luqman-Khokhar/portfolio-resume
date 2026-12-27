@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { setBrief } from "@/lib/brief";
+import { menuHeight } from "@/lib/scale";
 import { goToAnchor } from "@/lib/smoothScroll";
 import { SkylineCopy } from "../city/Skyline";
 import { Cards, Headline, Text } from "./Cards";
@@ -24,7 +25,7 @@ function useSize(small: RefObject<HTMLElement>, large: RefObject<HTMLElement>) {
       const rw = document.documentElement.clientWidth;
       const rh = small.current.getBoundingClientRect().height;
       const extra = Math.max(0, large.current.getBoundingClientRect().height - rh);
-      const menu = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--menu"));
+      const menu = menuHeight();
       setSize((s) => (s && s.rw === rw && s.rh === rh && s.extra === extra && s.menu === menu ? s : { rw, rh, extra, menu }));
     };
     measure();
@@ -121,7 +122,7 @@ export default function Scene({ track }: { track: RefObject<HTMLElement> }) {
     const { W, H, Z, wide, extra } = dims;
     const { plain, store, phone, desktop } = layouts;
     // On a phone, fields under 16px make iOS zoom the page.
-    const small = wide ? 12 : 16;
+    const small = wide && !window.matchMedia("(pointer: coarse)").matches ? 12 : 16;
     const progress = progressBar(size, dims);
     const messageF = Math.max(small, 16 * phone.k);
     const column = wide ? [W * 0.045, W * 0.0585, W * 0.0773] : [18, W * 0.2, W * 0.235];

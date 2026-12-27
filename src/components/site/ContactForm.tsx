@@ -121,7 +121,7 @@ export function ContactForm() {
       <Field id="email" label="Email" error={errors.email}>
         <input id="email" name="email" type="email" autoComplete="email" placeholder="your.email@example.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} className={FIELD} />
       </Field>
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="eyebrow block text-paper/75">What do you need? <span className="normal-case tracking-normal text-paper/70">(optional)</span></legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {contact.projectTypes.map((type) => (

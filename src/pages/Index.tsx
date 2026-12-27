@@ -11,9 +11,11 @@ import { WorkSection } from "@/components/site/city";
 import { ExperienceYears } from "@/components/site/ExperienceYears";
 import { ContactFinale } from "@/components/site/ContactFinale";
 import { CursorRing } from "@/components/site/CursorRing";
+import { keepPlace } from "@/lib/keepPlace";
 import { scrollToHash } from "@/lib/smoothScroll";
 const Index = () => {
   const [ready, setReady] = useState(false);
+  useEffect(keepPlace, []);
   // Deep links (/#projects) land on their section once the page is ready; sections above can still be settling, so it re-checks briefly.
   useEffect(() => {
     if (!ready || !window.location.hash) return;

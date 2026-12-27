@@ -108,10 +108,10 @@ export function SiteNav() {
   return (
     <>
       <motion.div aria-hidden="true" className="fixed inset-x-0 top-0 z-[61] h-0.5 origin-left bg-honey" style={{ scaleX: bar }} />
-      <div ref={barRef} className={`pointer-events-none fixed inset-x-0 top-0 ${open ? "z-[90]" : "z-[60]"} flex items-center justify-between px-4 pb-2 pt-4 transition-colors duration-500 motion-reduce:transition-none sm:px-6 md:px-12 md:pt-6 ${overLight && !open ? "text-ink" : "text-honey"}`}>
+      <div ref={barRef} className={`pointer-events-none fixed inset-x-0 top-0 ${open ? "z-[90]" : "z-[60]"} flex items-center justify-between px-4 pb-2 pt-[--menu-top] transition-colors duration-500 motion-reduce:transition-none sm:px-6 md:px-12 ${overLight && !open ? "text-ink" : "text-honey"}`}>
         <span aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 border-b backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${scrolled && !open ? "opacity-100" : "opacity-0"} ${overLight ? "border-ink/15 bg-paper/90" : "border-paper/10 bg-ink/90"}`} />
         <a href="#home" onClick={(e) => go(e, "#home")} aria-label="Muhammad Luqman Khokhar, back to top" data-raw="logo" aria-hidden={open || undefined} tabIndex={open ? -1 : undefined} className={`rounded-full transition-opacity duration-300 ${open ? "pointer-events-none opacity-0" : "pointer-events-auto"}`}>
-          <Crest className="h-16 w-auto" />
+          <Crest className="h-[--crest] w-auto" />
         </a>
 
         <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
@@ -123,7 +123,7 @@ export function SiteNav() {
                 data-raw={item.href}
                 onClick={(e) => go(e, item.href)}
                 aria-current={active === item.href ? "true" : undefined}
-                className={`pointer-events-auto rounded-sm py-2 text-sm font-semibold underline-offset-[6px] transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${active === item.href ? "underline decoration-2" : `opacity-90 ${HOVER_FINE}:hover:underline`}`}
+                className={`pointer-events-auto rounded-sm py-2 [@media(pointer:coarse)]:py-3 text-sm font-semibold underline-offset-[6px] transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${active === item.href ? "underline decoration-2" : `opacity-90 ${HOVER_FINE}:hover:underline`}`}
               >
                 {item.name}
               </a>
@@ -181,7 +181,7 @@ export function SiteNav() {
                 >
                   <motion.div
                     tabIndex={-1}
-                    className="fixed inset-y-0 right-0 z-[80] flex w-[min(34rem,92vw)] flex-col overflow-hidden rounded-l-[2rem] border-l border-paper/10 bg-ink px-4 pb-4 pt-4 text-paper outline-none sm:px-6 md:px-12 md:pt-6"
+                    className="fixed inset-y-0 right-0 z-[80] flex w-[min(34rem,92vw)] flex-col overflow-hidden rounded-l-[2rem] border-l border-paper/10 bg-ink px-4 pb-4 pt-[--menu-top] text-paper outline-none sm:px-6 md:px-12"
                     variants={panelV}
                     initial="hidden"
                     animate="show"
@@ -195,7 +195,7 @@ export function SiteNav() {
                     <div className="relative flex h-12 items-center">
                       <span className="eyebrow text-paper/50">Menu</span>
                     </div>
-                    <motion.nav aria-label="Main" variants={listV} onPointerLeave={() => setHovered(null)} className="relative flex flex-1 flex-col justify-center">
+                    <motion.nav aria-label="Main" variants={listV} onPointerLeave={() => setHovered(null)} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto [justify-content:safe_center] [scrollbar-width:none] [@media(max-height:540px)_and_(min-width:480px)]:grid [@media(max-height:540px)_and_(min-width:480px)]:grid-cols-2 [@media(max-height:540px)_and_(min-width:480px)]:gap-x-8">
                       {navItems.map((item, i) => {
                         const isActive = active === item.href;
                         const roll = `transition-transform duration-500 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${HOVER_FINE}:group-hover:-translate-y-full group-focus-visible:-translate-y-full`;
@@ -209,7 +209,7 @@ export function SiteNav() {
                               onFocus={() => setHovered(i)}
                               onBlur={() => setHovered(null)}
                               aria-current={isActive ? "true" : undefined}
-                              className={`group flex items-center gap-4 py-2 font-display text-4xl font-medium leading-[1.1] tracking-tight outline-none transition-opacity duration-300 focus-visible:ring-2 focus-visible:ring-honey sm:py-3 sm:text-5xl ${hovered !== null && hovered !== i ? "opacity-40" : ""}`}
+                              className={`group flex items-center gap-4 py-2 font-display text-[clamp(1.75rem,11.4vw,2.25rem)] font-medium leading-[1.1] tracking-tight outline-none transition-opacity duration-300 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-honey sm:py-3 sm:text-5xl [@media(max-height:620px)]:py-1.5 [@media(max-height:540px)]:text-[clamp(1.5rem,5vw,1.875rem)] ${hovered !== null && hovered !== i ? "opacity-40" : ""}`}
                             >
                               <span className={`eyebrow w-8 shrink-0 transition-colors duration-300 ${isActive ? "text-honey" : "text-paper/40"}`}>{String(i + 1).padStart(2, "0")}</span>
                               <span className="block overflow-hidden pb-[0.1em]">
@@ -222,14 +222,14 @@ export function SiteNav() {
                               </span>
                               <span className="ml-auto flex items-center gap-3 text-honey">
                                 {isActive && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-honey" />}
-                                <ArrowUpRight aria-hidden="true" className={`h-7 w-7 -translate-x-3 opacity-0 transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${HOVER_FINE}:group-hover:translate-x-0 ${HOVER_FINE}:group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100`} />
+                                <ArrowUpRight aria-hidden="true" className={`hidden h-7 w-7 -translate-x-3 [@media(min-width:640px)_and_(min-height:541px)]:block opacity-0 transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] ${HOVER_FINE}:group-hover:translate-x-0 ${HOVER_FINE}:group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100`} />
                               </span>
                             </a>
                           </div>
                         );
                       })}
                     </motion.nav>
-                    <motion.div variants={footV} className="relative flex flex-wrap items-center gap-x-6 gap-y-1 pt-6">
+                    <motion.div variants={footV} className="relative flex flex-wrap items-center gap-x-6 gap-y-1 pt-6 [@media(max-height:620px)]:pt-1">
                       {[
                         { label: "Resume", href: identity.cv, external: true },
                         { label: "Email", href: `mailto:${identity.email}`, external: false },
@@ -240,7 +240,7 @@ export function SiteNav() {
                           key={link.label}
                           href={link.href}
                           {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                          className={`eyebrow py-2 text-paper/70 underline underline-offset-4 transition-colors ${HOVER_FINE}:hover:text-honey focus-visible:text-honey focus-visible:outline-none`}
+                          className={`eyebrow py-2 [@media(pointer:coarse)]:py-3 text-paper/70 underline underline-offset-4 transition-colors ${HOVER_FINE}:hover:text-honey focus-visible:text-honey focus-visible:outline-none`}
                         >
                           {link.label}
                         </a>
