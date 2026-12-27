@@ -46,7 +46,16 @@ void main() {
 
   // Big slow lobes set the shape; finer noise and bristles tear the edge, capped so it stays ragged, not huge.
   float brush = min(uSpread, 120.0);
+  // The noise is the expensive part and only shows along the edge. layered() stays below 0.9375 and noise() below 1, so far enough
+  // outside there is never any paint and far enough inside there is always solid paint: the same pixels as with the noise.
+  float solid = max(brush * 0.2, 1.0) * 0.7813 + 1.2;
+  float torn = brush * 0.7763;
+  if (uSpread * 1.2532 + torn - dist < -1.2) { color = vec4(0.0); return; }
+  if (uSpread * 0.55 - dist > solid) { color = vec4(uPaint, 1.0); return; }
   float lobes = layered(dir * 1.6 + vec2(uTime * 0.03, uTime * 0.02));
+  float shape = uSpread * (0.55 + 0.75 * lobes) - dist;
+  if (shape + torn < -1.2) { color = vec4(0.0); return; }
+  if (shape > solid) { color = vec4(uPaint, 1.0); return; }
   float tears = layered(dir * 9.0 + 3.1);
   float bristles = noise(dir * 90.0 + 9.7);
   float edge = uSpread * (0.55 + 0.75 * lobes) + brush * (0.7 * tears + 0.12 * bristles) - dist;
