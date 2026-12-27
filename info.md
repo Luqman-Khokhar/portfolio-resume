@@ -19,7 +19,7 @@ updated: 2026-11-14
 | Shipping since | 2023 |
 | Location | Daska City, Pakistan |
 | Email | mluqmangn@gmail.com |
-| Phone | +92 3147551262 |
+| Phone | +92 3016630613 |
 | GitHub | https://github.com/Luqman-Khokhar |
 | LinkedIn | https://www.linkedin.com/in/mluqmangn/ |
 | Live site | https://muhammadluqmankhokhar.vercel.app/ |
@@ -325,7 +325,7 @@ Eleven cards, in `tableCards`: the eleven projects above with a short label each
 - **Helper:** A few lines on what you're building, who it's for and when you'd like to launch is plenty.
 - **Project types:** Web app, Mobile app, Desktop app, Not sure yet
 - **Email:** mluqmangn@gmail.com
-- **Phone:** +92 3147551262
+- **Phone:** +92 3016630613
 - **Location:** Daska City, Pakistan (Remote · PKT, UTC+5)
 - **Socials:** GitHub, LinkedIn (URLs in section 1)
 - **Form fields:** name, email, project type (optional), message (hidden subject: `Portfolio enquiry`). Submit button: Let's talk
@@ -339,7 +339,7 @@ Eleven cards, in `tableCards`: the eleven projects above with a short label each
   "shippingSince": 2023,
   "location": "Daska City, Pakistan",
   "email": "mluqmangn@gmail.com",
-  "phone": "+923147551262",
+  "phone": "+923016630613",
   "links": {
     "github": "https://github.com/Luqman-Khokhar",
     "linkedin": "https://www.linkedin.com/in/mluqmangn/",
