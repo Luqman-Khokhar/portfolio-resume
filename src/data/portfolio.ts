@@ -33,9 +33,9 @@ export const navItems = [
   { name: "About", href: "#about" },
   { name: "Services", href: "#services" },
   { name: "Work", href: "#projects" },
-  { name: "Process", href: "#process" },
   { name: "Experience", href: "#experience" },
   { name: "Stack", href: "#skills" },
+  { name: "Process", href: "#process" },
   { name: "Contact", href: "#contact" },
 ];
 
@@ -55,7 +55,7 @@ export const about = {
   facts: [
     { value: "2023", label: "Shipping since" },
     { value: "11", label: "Products in this portfolio" },
-    { value: "iOS · Android\nWeb · Linux", label: "Platforms shipped" },
+    { value: "Mobile · Web · Desktop", label: "Platforms shipped" },
   ],
 };
 

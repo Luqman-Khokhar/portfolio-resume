@@ -23,12 +23,12 @@ export function AboutSection() {
             ))}
           </div>
 
-          <dl className="mt-12 grid border-t border-ink/25 md:mt-16 md:grid-cols-3">
+          <dl className="mt-12 grid border-t border-ink/25 md:mt-16 lg:grid-cols-[repeat(3,auto)] lg:justify-between">
             {about.facts.map((fact, i) => (
               <Reveal key={fact.label} delay={i * 0.08}>
-                <div className="flex flex-col gap-2 border-b border-ink/25 py-5 md:h-full md:border-b-0 md:border-r md:px-6 md:first:pl-0 md:last:border-r-0">
+                <div className="flex flex-col gap-2 border-b border-ink/25 py-5 lg:border-b-0">
                   <dt className="eyebrow text-ink/80">{fact.label}</dt>
-                  <dd className="whitespace-pre-line font-display text-4xl font-bold leading-none md:text-5xl">{fact.value}</dd>
+                  <dd className="font-display text-[min(8.6vw,2.25rem)] font-bold leading-none lg:whitespace-nowrap xl:text-5xl">{fact.value}</dd>
                 </div>
               </Reveal>
             ))}

@@ -35,9 +35,9 @@ const Index = () => {
         <AboutSection />
         <ServicesSection ready={ready} />
         <WorkSection />
-        <ProcessSection />
         <ExperienceYears />
         <SkillsKeyboard />
+        <ProcessSection />
         <ContactFinale />
       </main>
 

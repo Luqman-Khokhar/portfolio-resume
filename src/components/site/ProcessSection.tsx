@@ -14,7 +14,7 @@ const Building = ({ stage, className }: { stage: number; className: string }) =>
  */
 export function ProcessSection() {
   return (
-    <section id="process" data-nav-tone="dark" aria-labelledby="process-title" className="relative overflow-hidden bg-ink-deep text-paper [--edge:1rem] sm:[--edge:max(1.5rem,calc((100vw-100rem)/2+1.5rem))]">
+    <section id="process" data-nav-tone="dark" aria-labelledby="process-title" className="sheet-edge relative -mt-10 overflow-hidden bg-ink-deep text-paper md:-mt-16 [--edge:1rem] sm:[--edge:max(1.5rem,calc((100vw-100rem)/2+1.5rem))]">
       <div className="lg:grid">
         <div className="px-[--edge] pt-28 md:pt-32 lg:col-start-1 lg:row-start-1">
           <h2 id="process-title" className="font-display text-[clamp(2.5rem,6.4vw,7rem)] font-medium leading-[1] tracking-tight lg:max-w-[6.2em] lg:[text-wrap:balance]">
