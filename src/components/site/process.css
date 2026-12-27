@@ -1,0 +1,42 @@
+/* Process: three real stairs. One step's face is one stage; its depth runs up and to the left, so the top and the riser show. */
+.ps {
+  --dx: 2.25rem;
+  --dy: 1.4rem;
+  --rise: 7.25rem;
+  /* Tall enough for all of Plan, so every step stays one rise above the last. */
+  --base: 31rem;
+}
+@media (min-width: 1280px) { .ps { --base: 27.5rem; } }
+.ps-small { --dx: 0.9rem; --dy: 0.55rem; --rise: 3.25rem; --base: 2.75rem; }
+@media (min-width: 640px) { .ps-small { --dx: 1.5rem; --dy: 0.9rem; --rise: 5rem; --base: 4rem; } }
+
+.ps-step { position: relative; min-height: calc(var(--base) + var(--n) * var(--rise)); background: var(--face); }
+.ps-step::before,
+.ps-step::after { content: ""; position: absolute; left: calc(-1 * var(--dx)); }
+/* The top of the step. Its far corner sits behind the next riser. */
+.ps-step::before {
+  bottom: 100%;
+  right: 0;
+  height: var(--dy);
+  margin-bottom: -1px;
+  background: var(--top);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--dx) 100%);
+}
+/* The riser up from the step before. */
+.ps-step::after {
+  top: calc(-1 * var(--dy));
+  width: calc(var(--dx) + 1px);
+  height: calc(var(--rise) + var(--dy));
+  background: var(--riser);
+  clip-path: polygon(0 0, 100% var(--dy), 100% 100%, 0 calc(100% - var(--dy)));
+}
+.ps-step:first-child::after { display: none; }
+
+.ps-plan { --n: 0; --face: #14507f; --top: #2468a0; color: hsl(var(--paper)); }
+.ps-build { --n: 1; --face: #2a6cab; --top: #5795cf; --riser: #1b5488; color: hsl(var(--paper)); }
+.ps-launch { --n: 2; --face: hsl(var(--honey)); --top: #ffd679; --riser: #dc9c17; color: hsl(var(--ink)); }
+
+/* The building stands in the middle of the step's top. */
+.ps-building { position: absolute; bottom: calc(100% + var(--dy) * 0.4); z-index: 1; }
+.ps-building svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ps-building text { font-family: "Melodrama", Georgia, serif; font-weight: 700; text-anchor: middle; }

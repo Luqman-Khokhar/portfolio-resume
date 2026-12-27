@@ -96,16 +96,35 @@ export const services: Service[] = [
   },
 ];
 
-export type ProcessStep = { number: string; title: string; text: string };
+export type ProcessStep = {
+  title: string;
+  /** What happens in this stage. */
+  text: string;
+  /** What the client has at the end of it. Follows the words "You get". */
+  result: string;
+};
 
-export const processIntro = { heading: "How a project runs" };
+export const processIntro = {
+  heading: "How a project runs",
+  sub: "Three stages, and what you get from each one.",
+};
 
 export const process: ProcessStep[] = [
-  { number: "01", title: "Discovery", text: "Understand your goals, users and constraints before writing code." },
-  { number: "02", title: "Planning", text: "Agree scope, architecture and a roadmap with clear milestones." },
-  { number: "03", title: "Development", text: "Build in short cycles, with working demos and regular progress updates." },
-  { number: "04", title: "Launch", text: "Test, deploy to production, and submit to the app stores." },
-  { number: "05", title: "Support", text: "Fix, maintain and improve the product after launch." },
+  {
+    title: "Plan",
+    text: "We start with your goals, your users and your limits. No code is written until we agree what to build.",
+    result: "an agreed scope and a roadmap with clear milestones.",
+  },
+  {
+    title: "Build",
+    text: "I work in short cycles, so you see the product grow and can change direction early.",
+    result: "working demos and regular progress updates.",
+  },
+  {
+    title: "Launch",
+    text: "I test everything, put it live and submit it to the app stores. Then I keep fixing and improving it.",
+    result: "a live product, and support after launch.",
+  },
 ];
 
 // `layer` names the part of an app each group builds; the skills section stacks them from UI / UX down to Deployment.
