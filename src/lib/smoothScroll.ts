@@ -27,11 +27,28 @@ export function scrollToHash(hash: string, instant = false) {
 /** Click handler for in-page anchors: smooth scroll, and the hash follows without a jump or a history entry. */
 export function goToAnchor(e: { preventDefault: () => void }, href: string) {
   e.preventDefault();
-  if (scrollToHash(href)) {
+  waiting?.disconnect();
+  if (follow(href)) return;
+  // The sections below the hero come a moment after it: a click that is faster than that is answered once they are there.
+  const main = document.querySelector("main");
+  if (!main) return;
+  waiting = new MutationObserver(() => {
+    waiting?.disconnect();
+    follow(href);
+  });
+  waiting.observe(main, { childList: true });
+}
+
+let waiting: MutationObserver | null = null;
+
+function follow(href: string) {
+  const there = scrollToHash(href);
+  if (there) {
     try {
       window.history.replaceState(null, "", href);
     } catch {
       /* some sandboxes block history updates; the scroll already happened */
     }
   }
+  return there;
 }
