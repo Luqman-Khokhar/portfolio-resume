@@ -3,7 +3,6 @@ import { useFrame, useThree, type EventManager, type ThreeEvent } from "@react-t
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import type { MotionValue } from "framer-motion";
-import { identity } from "@/data/portfolio";
 import { markSymbolsWarm } from "@/lib/symbolsWarm";
 import { AndroidRobot, AppleCard, FirebaseFlame, ModelPixels, NextCoin, NodeBlock, ReactAtom, TypeScriptTile } from "./heroSymbolModels";
 import { SymbolsCanvas } from "./SymbolsCanvas";
@@ -360,9 +359,21 @@ export default function HeroSymbols({ canvas, stage, portrait, copy, scroll, sti
   // Nothing mounts before the mask is ready: without it the symbols would show through the portrait.
   useEffect(() => {
     if (still) return;
-    const texture = new THREE.TextureLoader().load(identity.portrait, setMask);
-    return () => texture.dispose();
-  }, [still]);
+    const img = portrait.current;
+    if (!img) return;
+    // The same file, which the browser already has. Not the element itself: that one reports the size it is shown at, and the texture would be made to that size.
+    const picture = new Image();
+    const texture = new THREE.Texture(picture);
+    picture.onload = () => {
+      texture.needsUpdate = true;
+      setMask(texture);
+    };
+    picture.src = img.src;
+    return () => {
+      picture.onload = null;
+      texture.dispose();
+    };
+  }, [still, portrait]);
 
   useEffect(() => {
     const el = stage.current;
