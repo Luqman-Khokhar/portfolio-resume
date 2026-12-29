@@ -1,7 +1,7 @@
 <style>
-  @font-face { font-family: "GS"; src: url("file:///home/dell/projects-hub/pixel-craft-folio-96/public/fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; }
-  @font-face { font-family: "GS"; src: url("file:///home/dell/projects-hub/pixel-craft-folio-96/public/fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; }
-  @font-face { font-family: "GS"; src: url("file:///home/dell/projects-hub/pixel-craft-folio-96/public/fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "GS"; src: url("../public/fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "GS"; src: url("../public/fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "GS"; src: url("../public/fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; }
   @page { size: A4; margin: 10mm 13mm 10mm 13mm; }
   :root { --ink: #0b1f3a; --muted: #4a5568; --accent: #9c6410; --rule: #d5dbe4; --link: #1a4f8b; }
   * { box-sizing: border-box; }
