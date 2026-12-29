@@ -180,7 +180,7 @@ export const experience = [
   {
     year: "2025",
     period: "2025 – 2026",
-    role: "Frontend Developer",
+    role: "React.js & React Native Developer",
     company: "Adroid IT Solutions",
     summary: "Led front-end work on web and mobile products with React.js and React Native.",
     points: [
@@ -192,7 +192,7 @@ export const experience = [
   {
     year: "2024",
     period: "2024 – 2025",
-    role: "Frontend Developer",
+    role: "React Native Developer",
     company: "AppCrates",
     summary: "Built and maintained production React and React Native apps.",
     points: [
@@ -204,7 +204,7 @@ export const experience = [
   {
     year: "2023",
     period: "2023 – 2024",
-    role: "Frontend Developer",
+    role: "React.js & React Native Developer",
     company: "Al-Salam Tech House",
     summary: "Built CRM web applications and a ride-booking mobile app.",
     points: [

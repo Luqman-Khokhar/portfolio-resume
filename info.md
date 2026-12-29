@@ -109,21 +109,21 @@ Intro: Four teams since 2023, from agency client work to owning a product.
 - Own the Saleem Mosque Finder mobile app solo, a React Native Expo project shipped to Android and iOS.
 - Handle the mobile release cycle end to end, from feature planning and API integration to Google Play and App Store submissions.
 
-### Frontend Developer — Adroid IT Solutions
+### React.js & React Native Developer — Adroid IT Solutions
 - **Period:** 2025 – 2026
 - **Summary:** Led front-end work on web and mobile products with React.js and React Native.
 - Built the front end of several web and mobile products.
 - Integrated an AI chatbot and real-time notifications into client products.
 - Worked with backend teams on Node.js, KeystoneJS and Laravel integrations.
 
-### Frontend Developer — AppCrates
+### React Native Developer — AppCrates
 - **Period:** 2024 – 2025
 - **Summary:** Built and maintained production React and React Native apps.
 - Built responsive UI components for web and mobile.
 - Simplified state management and component structure to speed up feature work.
 - Shipped features alongside design and backend teammates.
 
-### Frontend Developer — Al-Salam Tech House
+### React.js & React Native Developer — Al-Salam Tech House
 - **Period:** 2023 – 2024
 - **Summary:** Built CRM web applications and a ride-booking mobile app.
 - Developed CRM web applications with React.
