@@ -57,9 +57,9 @@ export function ContactFinale() {
         <footer className="mx-auto mt-24 flex max-w-[100rem] flex-col items-start justify-between gap-5 border-t border-paper/20 px-4 py-6 sm:flex-row sm:items-center sm:px-6">
           <div className="flex items-center gap-3">
             <Crest className="h-14 w-auto shrink-0 text-honey" />
-            <p className="text-sm text-paper/80">© {new Date().getFullYear()} {identity.fullName}. All rights reserved.</p>
+            <p className="text-sm text-paper/80">© {new Date().getFullYear()} {identity.fullName}. All rights reserved. Visits send me your IP address, approximate city and time.</p>
           </div>
-          <button type="button" onClick={() => scrollToY(0)} className="flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey">
+          <button type="button" onClick={() => scrollToY(0)} className="flex min-h-11 shrink-0 items-center gap-2 rounded-sm text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey">
             <Roll>Back to top</Roll>
             <ArrowUp className="h-4 w-4 text-honey" aria-hidden="true" />
           </button>
