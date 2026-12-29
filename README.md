@@ -56,7 +56,7 @@ npm run dev                  # http://localhost:8080
 | Variable | Purpose |
 |---|---|
 | `VITE_WEB3FORMS_KEY` | Web3Forms access key for the contact form. Without it the form shows its error state instead of sending. |
-| `DISCORD_WEBHOOK_URL` | Discord webhook that gets a message for each visit (`api/visit.ts`). Set it only in Vercel, as a secret. Without it no message is sent. |
+| `DISCORD_WEBHOOK_URL` | Discord webhook that gets a message for each visit, with the sections the visitor stayed on (`api/visit.ts`). Set it only in Vercel, as a secret. Without it no message is sent. |
 
 ## Project structure
 
