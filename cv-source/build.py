@@ -151,16 +151,6 @@ P["tfc_frontend"] = dict(
     ],
     tech="Next.js 16, React 19, TypeScript, Tailwind CSS, MongoDB, Zod, Redux Toolkit",
 )
-P["portfolio"] = dict(
-    name="Personal Portfolio", type="Interactive 3D website", role="Solo developer",
-    desc="Single-page site with a 3D hero, a hand-written WebGL shader and an interactive SVG city where every building is a project.",
-    links=[("muhammadluqmankhokhar.vercel.app", "https://muhammadluqmankhokhar.vercel.app/")],
-    bullets=[
-        "Kept the first load light with code splitting, a lazy-loaded 3D scene, deferred below-the-fold sections, pausing of off-screen animation and long-lived cache headers.",
-        "Added keyboard navigation, ARIA labels and reduced-motion support, and generated crawlable HTML, JSON-LD and the sitemap at build time for SEO.",
-    ],
-    tech="React.js, TypeScript, Vite, Tailwind CSS, Three.js, React Three Fiber, Framer Motion",
-)
 P["kroolo_frontend"] = dict(
     P["kroolo"],
     compact="Built the React Native and TypeScript frontend for tasks, team spaces and role-based access, with Socket.io chat, social login and Redux-Saga state management.",
@@ -327,7 +317,7 @@ VARIANTS = {
             "Set up custom subagents, including a Figma-to-code agent and a checker that caught five defects in a performance update before release; connected Figma, Playwright and Chrome DevTools through MCP; approve every commit manually.",
             "Built a personal LLM matching and document-drafting tool in Node.js, with JSON output validation, rule-based checks and an LLM judge against invented claims, a call budget, a circuit breaker and automated tests (node:test).",
         ],
-        full=["tfc_frontend", "alsalaam", "portfolio"],
+        full=["tfc_frontend", "alsalaam"],
         full_compact=["nexgen"],
         second_full=["saleem", "chirpbyte"],
         compact=["kroolo_frontend", "health_frontend", "skip2beat"],
