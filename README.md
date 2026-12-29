@@ -88,7 +88,7 @@ info.md                    # Plain-text content reference that mirrors portfolio
 
 Four role-specific CVs are generated from one source:
 
-- **Universal:** React Native & React.js Developer, MERN (linked from the site)
+- **Universal:** Full-Stack Software Developer (linked from the site)
 - **React Native:** React Native Developer
 - **React.js:** React.js / Next.js Developer
 - **Frontend:** Frontend Engineer (React.js, Next.js, React Native and AI tools)
