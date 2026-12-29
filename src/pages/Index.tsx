@@ -13,6 +13,7 @@ import { ContactFinale } from "@/components/site/ContactFinale";
 import { CursorRing } from "@/components/site/CursorRing";
 import { keepPlace } from "@/lib/keepPlace";
 import { scrollToHash } from "@/lib/smoothScroll";
+import { reportVisit } from "@/lib/visit";
 /** True where the visitor starts further down the page: a deep link, a reload, or coming back. */
 const startsBelow = () => {
   const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
@@ -32,6 +33,9 @@ const Index = () => {
     return () => cancelAnimationFrame(frame);
   }, [ready]);
   useEffect(keepPlace, []);
+  useEffect(() => {
+    if (ready && import.meta.env.PROD) return reportVisit();
+  }, [ready]);
   // Deep links (/#projects) land on their section once the page is ready; sections above can still be settling, so it re-checks briefly.
   useEffect(() => {
     if (!ready || !window.location.hash) return;

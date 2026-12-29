@@ -56,6 +56,7 @@ npm run dev                  # http://localhost:8080
 | Variable | Purpose |
 |---|---|
 | `VITE_WEB3FORMS_KEY` | Web3Forms access key for the contact form. Without it the form shows its error state instead of sending. |
+| `DISCORD_WEBHOOK_URL` | Discord webhook that gets a message for each visit (`api/visit.ts`). Set it only in Vercel, as a secret. Without it no message is sent. |
 
 ## Project structure
 
@@ -66,7 +67,8 @@ src/
 ├── components/site/       # Section components (hero, projects, experience, stack keyboard, contact)
 ├── components/ui/         # shadcn/ui primitives
 ├── seo/snapshot.ts        # Crawler-readable HTML, JSON-LD and sitemap generation
-└── lib/                   # Smooth scrolling and canvas helpers
+└── lib/                   # Smooth scrolling, canvas helpers and the visit report
+api/visit.ts               # Vercel function: tells the owner about a visit on Discord
 public/
 ├── CV/                    # Downloadable CV PDFs
 ├── Projects/covers/       # Project screenshots (WebP)
@@ -98,7 +100,9 @@ python3 cv-source/build.py
 
 ## Deployment
 
-The site deploys to Vercel as a static Vite build (`npm run build`, output `dist/`). Set `VITE_WEB3FORMS_KEY` in the Vercel project's environment variables.
+The site deploys to Vercel as a static Vite build (`npm run build`, output `dist/`) plus one function, `api/visit.ts`. Set `VITE_WEB3FORMS_KEY` and `DISCORD_WEBHOOK_URL` in the Vercel project's environment variables.
+
+To stop visit alerts from your own browser, open the site once with `?alerts=off`. `?alerts=on` brings them back.
 
 ## Contact
 
