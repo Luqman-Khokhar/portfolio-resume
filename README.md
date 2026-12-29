@@ -86,16 +86,18 @@ info.md                    # Plain-text content reference that mirrors portfolio
 
 ## CVs
 
-Three role-specific CVs are generated from one source:
+Four role-specific CVs are generated from one source:
 
 - **Universal:** Full-Stack Software Developer (linked from the site)
 - **React Native:** React Native Developer
 - **React.js:** React.js / Next.js Developer
+- **Frontend:** Frontend Engineer (React.js, Next.js, React Native and AI tools)
 
 To regenerate them, edit `cv-source/build.py` and run the command below. It needs Python 3 and Google Chrome, which prints the PDFs headlessly into `public/CV/`.
 
 ```sh
-python3 cv-source/build.py
+python3 cv-source/build.py            # all variants
+python3 cv-source/build.py Frontend   # only one
 ```
 
 ## Deployment

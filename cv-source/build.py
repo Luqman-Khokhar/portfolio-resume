@@ -1,23 +1,22 @@
-"""Builds the three CV variants as standalone HTML, then prints each to PDF with headless Chrome.
+"""Builds the four CV variants as standalone HTML, then prints each to PDF with headless Chrome.
 
-Run:  python3 cv-source/build.py
+Run:  python3 cv-source/build.py            (all variants)
+      python3 cv-source/build.py Frontend   (only the named ones)
 Edit content here (single source of truth), or edit a generated .html directly and re-print it.
 """
 import os
 import subprocess
+import sys
 from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(os.path.dirname(HERE), "public", "CV")
 STYLE = open(os.path.join(HERE, "style.css.part")).read()
 
+# plain text separators, so PDF text extraction keeps the order
 CONTACT = """<div class="contact">
-    <span>Daska, Pakistan · Open to remote (PKT, UTC+5)</span>
-    <a href="tel:+923016630613">+92 301 6630613</a>
-    <a href="mailto:mluqmangn@gmail.com">mluqmangn@gmail.com</a>
-    <a href="https://muhammadluqmankhokhar.vercel.app/">muhammadluqmankhokhar.vercel.app</a>
-    <a href="https://github.com/Luqman-Khokhar">github.com/Luqman-Khokhar</a>
-    <a href="https://www.linkedin.com/in/mluqmangn/">linkedin.com/in/mluqmangn</a>
+    Daska, Pakistan · Open to remote (PKT, UTC+5) · <a href="tel:+923016630613">+92 301 6630613</a> · <a href="mailto:mluqmangn@gmail.com">mluqmangn@gmail.com</a><br>
+    <a href="https://muhammadluqmankhokhar.vercel.app/">muhammadluqmankhokhar.vercel.app</a> · <a href="https://github.com/Luqman-Khokhar">github.com/Luqman-Khokhar</a> · <a href="https://www.linkedin.com/in/mluqmangn/">linkedin.com/in/mluqmangn</a>
   </div>"""
 
 EDUCATION = """<h2>Education</h2>
@@ -67,19 +66,19 @@ P["kroolo"] = dict(
         "Managed asynchronous app state with Redux-Saga, structured with an MVC architecture.",
     ],
     tech="React Native, TypeScript, Redux-Saga, Socket.io, Firebase",
-    compact="Built the React Native and TypeScript frontend for tasks, team spaces and role-based access, with Socket.io chat, social sign-in and Redux-Saga state management.",
+    compact="Built the React Native and TypeScript frontend for tasks, team spaces and role-based access, with Socket.io chat, social login and Redux-Saga state management.",
 )
 P["tfc"] = dict(
     name="TFC Academy", type="Academy website &amp; certificate platform", role="Solo developer",
-    desc="Website and certificate platform for Two Fast Computer College, Daska, with staff tools behind a login.",
+    desc="Full platform for Two Fast Computer College, Daska: public site, course catalogue, certificate portal and staff tools.",
     links=[("tfcacademy.vercel.app", "https://tfcacademy.vercel.app/")],
     bullets=[
-        "Built the full platform solo in Next.js: public site, course catalogue with fees and durations, staff tools and deployment.",
-        "Implemented certificate lookup by ID with print/download and QR verification.",
-        "Built bulk certificate management from Excel and PDF files for teachers, and course management for admins.",
+        "Built certificate lookup by ID with PDF download and QR verification, and Excel and PDF bulk import with a review step.",
+        "Cached course queries with tag-based invalidation, validated Server Actions with Zod, and added role-based sign-in with JWT sessions in httpOnly cookies, rate limiting and a Content Security Policy.",
+        "Built a mobile-first UI with ARIA live updates, visible focus states and reduced-motion support, plus page metadata and a sitemap for SEO.",
     ],
-    tech="Next.js, Tailwind CSS",
-    compact="Built the full platform solo in Next.js: course catalogue, certificate lookup with QR verification, and bulk certificate management from Excel and PDF files.",
+    tech="Next.js 16, React 19, TypeScript, Tailwind CSS, MongoDB, Zod, Redux Toolkit",
+    compact="Built the full platform solo with Next.js, TypeScript and MongoDB: course catalogue, certificate lookup with QR verification, role-based staff tools, and bulk import from Excel and PDF files.",
 )
 P["nexgen"] = dict(
     name="NexGen Tracker", type="GPS vehicle-tracking company website", role="Solo developer",
@@ -118,25 +117,37 @@ P["skip2beat"] = dict(
 )
 P["health"] = dict(
     name="Health In Mobile", type="Health &amp; habit app", role="React Native developer · team project",
-    desc="An app that builds healthy habits to help prevent and manage chronic disease.",
+    desc="An app that builds healthy habits to help prevent and manage chronic disease, published by The Hong Kong Society for Rehabilitation.",
     links=[("Google Play", "https://play.google.com/store/apps/details?id=org.hksr.healthinmobile&amp;hl=en")],
     bullets=[
         "Built the Expo React Native app on a KeystoneJS backend, with habit reminders and passwordless magic-link sign-in.",
     ],
     tech="Expo, React Native, KeystoneJS",
-    compact="Built the Expo React Native app on a KeystoneJS backend, with habit reminders and passwordless magic-link sign-in.",
+    compact="Built the Expo React Native app on a KeystoneJS backend, with habit reminders and passwordless magic-link sign-in. Published by The Hong Kong Society for Rehabilitation.",
+)
+
+# texts used by one variant only
+P["tfc_frontend"] = dict(P["tfc"], bullets=P["tfc"]["bullets"][:2])
+P["tfc_full_stack"] = dict(
+    P["tfc"],
+    bullets=[
+        "Built the platform solo from database to interface with the Next.js App Router, strict TypeScript, MongoDB and Mongoose.",
+        P["tfc"]["bullets"][0],
+        "Secured it with role-based sign-in, JWT sessions in httpOnly cookies, bcrypt password hashing, rate limiting, Zod validation and a Content Security Policy.",
+        "Protected records with soft delete, guarded certificate edits against conflicting changes, and cached course queries with tag-based invalidation.",
+    ],
 )
 
 # ---------------------------------------------------------------- variants
 VARIANTS = {
     "Universal": dict(
         title="Full-Stack Software Developer",
-        headline="Full-Stack Software Developer | React.js · Next.js · React Native · Node.js · MongoDB",
+        headline="Full-Stack Software Developer | React.js, Next.js, Node.js, MongoDB, React Native",
         keywords="Full-Stack Developer, MERN, React.js, Next.js, React Native, TypeScript, Node.js, Express.js, MongoDB, Socket.io",
-        summary="Full-stack JavaScript developer with 3+ years of experience shipping production web and mobile apps with React.js, Next.js, React Native and the MERN stack. At Contrive Solutions, builds full-stack web features with MongoDB, Express.js, React.js and Node.js, and is the sole mobile engineer on a live Expo app on Google Play and the App Store. Experienced in real-time features, including live chat, push notifications and maps, using Socket.io, Pusher and Firebase, and in integrating front ends with Node.js, KeystoneJS, Laravel and Ruby on Rails backends.",
+        summary="Full-stack developer with 3+ years of experience shipping production web and mobile apps with React.js, Next.js, React Native, Node.js and MongoDB. Builds MERN features at Contrive Solutions and is the sole mobile engineer on its Expo app, live on Google Play and the App Store. Built the TFC Academy platform solo with Next.js and MongoDB, including role-based JWT sign-in. Experienced in live chat, push notifications and maps, and in integrating KeystoneJS, Laravel and Ruby on Rails backends. Uses AI coding agents daily, mainly Claude, from design to development and deployment.",
         jobs={
             "contrive": [
-                "Build and maintain full-stack web features with MongoDB, Express.js, React.js and Node.js; joined as a React.js developer and moved into full-stack and mobile ownership.",
+                "Build and maintain full-stack web features with MongoDB, Express.js, React.js and Node.js; joined as a React.js developer and now also own the mobile app.",
                 "Sole mobile engineer on Saleem Mosque Finder, an Expo React Native and TypeScript app live on Google Play and the App Store.",
                 "Own the mobile release cycle end to end: feature planning, Ruby on Rails API integration, builds and store submissions.",
             ],
@@ -155,28 +166,36 @@ VARIANTS = {
                 "Optimized performance and state management, and refined the UI/UX across both products.",
             ],
         },
-        full=["saleem", "tfc", "chirpbyte", "kroolo", "alsalaam"],
-        compact=["nexgen", "skip2beat", "health"],
+        extra_heading="AI-Assisted Development",
+        extra=[
+            "Work mainly with Claude and its platforms, also Codex, Gemini and Command Code; currently using Claude Duet to automate repeated tasks.",
+            "Built a personal Node.js and MongoDB tool for LLM matching and document drafting, with JSON output validation, rule checks and an LLM judge against invented claims, a call budget, a circuit breaker and automated tests (node:test).",
+        ],
+        full=["tfc_full_stack", "saleem", "chirpbyte"],
+        compact=["alsalaam", "kroolo", "nexgen", "skip2beat", "health"],
         skills=[
-            ("Frontend", "React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Ant Design, Material UI, Framer Motion, Formik, Yup"),
-            ("Mobile", "React Native, Expo, Expo EAS, Notifee push notifications, App Store and Google Play releases"),
-            ("Backend &amp; APIs", "Node.js, Express.js, MongoDB, KeystoneJS, REST APIs, GraphQL"),
-            ("State Management", "Redux Toolkit, Redux-Saga, Redux Thunk, React Query, Zustand, Context API"),
-            ("Real-time &amp; Cloud", "Socket.io, Pusher, WebSockets, Firebase, Firebase Functions, Supabase, AWS Amplify"),
-            ("Integrations", "Ruby on Rails and Laravel APIs, Google Maps, Google / Apple / Facebook sign-in, magic-link sign-in, Stripe, AI chatbot"),
-            ("Tools &amp; Platforms", "Git, GitHub, GitLab, Bitbucket, Jira, Trello, Vercel"),
+            ("Languages", "TypeScript, JavaScript, HTML, CSS"),
+            ("Frontend", "React.js, Next.js (App Router, Server Components), Tailwind CSS, Ant Design, Material UI"),
+            ("Backend &amp; APIs", "Node.js, Express.js, Next.js Server Actions, KeystoneJS, REST APIs, GraphQL, JWT authentication"),
+            ("Data &amp; Cloud", "MongoDB, Mongoose, Firebase, Firebase Functions, Supabase, AWS Amplify, Vercel"),
+            ("Real-time", "Socket.io, Pusher, WebSockets, Notifee push notifications"),
+            ("Mobile", "React Native, Expo, Expo EAS, App Store and Google Play releases"),
+            ("AI Tools", "Claude Code, Claude Duet, Codex, Gemini, Command Code, Cursor, GitHub Copilot, MCP servers"),
+            ("State &amp; Forms", "Redux Toolkit, Redux-Saga, Redux Thunk, React Query, Zustand, Context API, Formik, Yup, Zod"),
+            ("Integrations", "Ruby on Rails and Laravel APIs, Google Maps, Google / Apple / Facebook login, Stripe, AI chatbot"),
+            ("Tools", "Git, GitHub, GitLab, Bitbucket, pull requests, Jira, Trello"),
         ],
     ),
     "React_Native": dict(
         title="React Native Developer",
         headline="React Native Developer | Expo · TypeScript · Redux · iOS &amp; Android",
         keywords="React Native Developer, Expo, TypeScript, Redux, iOS, Android, App Store, Google Play, Socket.io, Firebase, Mobile Developer",
-        summary="React Native developer with 3+ years of experience building and shipping cross-platform iOS and Android apps. Currently the sole mobile engineer on Saleem Mosque Finder, a live Expo and TypeScript app, responsible for feature delivery, Ruby on Rails API integration, builds and App Store and Google Play submissions. Built real-time mobile features, including live chat, push notifications with Notifee and Google Maps location features, using Socket.io, Pusher and Firebase, with Redux Toolkit and Redux-Saga for state. Supported by web experience in React.js and Next.js and full-stack work on the MERN stack.",
+        summary="React Native developer with 3+ years of experience building and shipping cross-platform iOS and Android apps. Currently the sole mobile engineer on Saleem Mosque Finder, a live Expo and TypeScript app, responsible for feature delivery, Ruby on Rails API integration, builds and App Store and Google Play submissions. Built real-time mobile features, including live chat, push notifications with Notifee and Google Maps location features, using Socket.io, Pusher and Firebase, with Redux Toolkit and Redux-Saga for state. Also builds web apps with React.js and Next.js, and full-stack features on the MERN stack. Uses AI coding agents daily, mainly Claude, from design to development and deployment.",
         jobs={
             "contrive": [
                 "Sole mobile engineer on Saleem Mosque Finder, an Expo React Native and TypeScript app live on Google Play and the App Store.",
                 "Own the mobile release cycle end to end: feature planning, Ruby on Rails API integration, builds and store submissions.",
-                "Also build full-stack web features with MongoDB, Express.js, React.js and Node.js; joined as a React.js developer and moved into mobile ownership.",
+                "Also build and maintain full-stack web features with MongoDB, Express.js, React.js and Node.js.",
             ],
             "adroid": [
                 "Led front-end development of multiple client mobile and web products in React Native and React.js.",
@@ -197,8 +216,9 @@ VARIANTS = {
         compact=["tfc", "alsalaam", "nexgen"],
         compact_heading="Web Projects",
         skills=[
-            ("Mobile", "React Native, Expo, Expo EAS, TypeScript, Notifee push notifications, App Store and Google Play releases"),
+            ("Mobile", "React Native, Expo, Expo EAS, TypeScript, Notifee, Google Maps, App Store and Google Play releases"),
             ("State Management", "Redux Toolkit, Redux-Saga, Redux Thunk, React Query, Zustand, Context API"),
+            ("AI Tools", "Claude Code, Claude Duet, Codex, Gemini, Command Code, Cursor, GitHub Copilot, MCP servers"),
             ("Real-time &amp; Cloud", "Socket.io, Pusher, WebSockets, Firebase, Firebase Functions, Supabase, AWS Amplify"),
             ("Integrations", "Ruby on Rails and Laravel APIs, Google Maps, Google / Apple / Facebook sign-in, magic-link sign-in, Stripe, AI chatbot"),
             ("Web Frontend", "React.js, Next.js, JavaScript, Tailwind CSS, Ant Design, Material UI, Framer Motion, Formik, Yup"),
@@ -210,11 +230,11 @@ VARIANTS = {
         title="React.js / Next.js Developer",
         headline="React.js / Next.js Developer | TypeScript · Redux · Tailwind CSS · REST APIs",
         keywords="React.js Developer, Next.js Developer, Frontend Developer, TypeScript, JavaScript, Redux Toolkit, Tailwind CSS, REST APIs, MERN, Node.js",
-        summary="React.js and Next.js developer with 3+ years of experience building production web applications with TypeScript and JavaScript. Built the TFC Academy certificate platform solo in Next.js and the AlSalaam Tourism booking frontend, and currently builds full-stack web features with React.js, Node.js, Express.js and MongoDB at Contrive Solutions. Works with Redux Toolkit and Redux-Saga for state, Tailwind CSS and Ant Design for UI, and integrates front ends with Node.js, KeystoneJS and Laravel backends. Also ships cross-platform mobile apps in React Native.",
+        summary="React.js and Next.js developer with 3+ years of experience building production web applications with TypeScript and JavaScript. Built the TFC Academy certificate platform solo in Next.js, worked in a team on the AlSalaam Tourism booking frontend, and currently builds full-stack web features with React.js, Node.js, Express.js and MongoDB at Contrive Solutions. Works with Redux Toolkit and Redux-Saga for state, Tailwind CSS and Ant Design for UI, and integrates front ends with Node.js, KeystoneJS and Laravel backends. Also ships cross-platform mobile apps in React Native. Uses AI coding agents daily, mainly Claude, from design to development and deployment.",
         jobs={
             "contrive": [
                 "Build and maintain full-stack web features with React.js, Node.js, Express.js and MongoDB; joined the company as a React.js developer.",
-                "Also the sole mobile engineer on Saleem Mosque Finder, an Expo React Native app on Google Play and the App Store, owning its release cycle.",
+                "Also own the Saleem Mosque Finder app (Expo, React Native) on Google Play and the App Store as its sole mobile engineer.",
             ],
             "adroid": [
                 "Led front-end development of multiple client web and mobile products in React.js and React Native.",
@@ -236,14 +256,63 @@ VARIANTS = {
         compact=["chirpbyte", "kroolo"],
         compact_heading="Mobile Projects (React Native)",
         skills=[
-            ("Frontend", "React.js, Next.js, TypeScript, JavaScript, responsive UI, reusable component design"),
-            ("Styling &amp; UI", "Tailwind CSS, Ant Design, Material UI, Framer Motion, Formik, Yup"),
-            ("State Management", "Redux Toolkit, Redux-Saga, Redux Thunk, React Query, Zustand, Context API"),
+            ("Frontend", "React.js, Next.js (App Router, Server Components), TypeScript, JavaScript, HTML, CSS"),
+            ("Styling &amp; UI", "Tailwind CSS, Ant Design, Material UI, Framer Motion, responsive UI, accessibility"),
+            ("State &amp; Forms", "Redux Toolkit, Redux-Saga, Redux Thunk, React Query, Zustand, Context API, Formik, Yup, Zod"),
+            ("AI Tools", "Claude Code, Claude Duet, Codex, Gemini, Command Code, Cursor, GitHub Copilot, MCP servers"),
             ("Backend &amp; APIs", "Node.js, Express.js, MongoDB, KeystoneJS, REST APIs, GraphQL, Axios"),
             ("Real-time &amp; Cloud", "Socket.io, Pusher, WebSockets, Firebase, Firebase Functions, Supabase, AWS Amplify"),
             ("Integrations", "Ruby on Rails and Laravel APIs, Google / Apple / Facebook sign-in, Stripe, AI chatbot"),
             ("Mobile", "React Native, Expo, Expo EAS, App Store and Google Play releases"),
             ("Tools &amp; Platforms", "Git, GitHub, GitLab, Bitbucket, Jira, Trello, Vercel"),
+        ],
+    ),
+    "Frontend": dict(
+        title="Frontend Engineer",
+        headline="Frontend Engineer | React.js, Next.js, React Native, TypeScript",
+        keywords="Frontend Engineer, Frontend Developer, React.js Developer, Next.js Developer, React Native Developer, TypeScript, JavaScript, Expo, iOS, Android, Redux Toolkit, Tailwind CSS, Claude, Claude Code, Claude Duet, Codex, Gemini, Command Code, Cursor, GitHub Copilot, MCP",
+        summary="Frontend engineer with 3+ years of experience building production web apps in React.js and Next.js, and iOS and Android apps in React Native, with TypeScript. Sole mobile engineer on Saleem Mosque Finder, live on Google Play and the App Store, and solo developer of the TFC Academy platform in Next.js. Uses AI coding agents daily, mainly Claude, from design to development and deployment. Experienced in live chat, push notifications, maps and REST API integration.",
+        jobs={
+            "contrive": [
+                "Sole engineer on the Saleem Mosque Finder app (iOS, Android): map discovery, user-submitted places, congregations.",
+                "Own the mobile release cycle end to end: feature planning, Ruby on Rails API integration, builds and store submissions.",
+                "Joined as a React.js developer; also build and maintain web features with React.js, Node.js, Express.js and MongoDB.",
+            ],
+            "adroid": [
+                "Led front-end development of multiple client web and mobile products in React.js and React Native.",
+                "Integrated an AI chatbot and real-time notification features into client products.",
+                "Connected front ends to Node.js, KeystoneJS and Laravel APIs, working directly with the backend teams.",
+            ],
+            "appcrates": [
+                "Built and maintained responsive UI components for production React.js and React Native apps.",
+                "Restructured state management and component architecture to reduce code complexity and speed up feature delivery.",
+            ],
+            "alsalam": [
+                "Developed CRM web applications in React.js and a ride-booking mobile app in React Native.",
+                "Optimized performance and state management, and refined the UI/UX across both products.",
+            ],
+        },
+        extra_heading="AI-Assisted Development",
+        extra=[
+            "Use AI coding agents across the whole workflow, from design to development and deployment: mainly Claude and its platforms, also Codex, Gemini and Command Code; currently working with Claude Duet to automate repeated tasks.",
+            "Set up custom subagents, including a Figma-to-code agent and a checker that caught five defects in a performance update before release; connected Figma, Playwright and Chrome DevTools through MCP; approve every commit manually.",
+            "Built a personal LLM matching and document-drafting tool in Node.js, with JSON output validation, rule-based checks and an LLM judge against invented claims, a call budget, a circuit breaker and automated tests (node:test).",
+        ],
+        full=["tfc_frontend", "alsalaam"],
+        full_compact=["nexgen"],
+        second_full=["saleem", "chirpbyte"],
+        compact=["kroolo", "health", "skip2beat"],
+        compact_heading="Mobile Projects (React Native)",
+        skills=[
+            ("Languages", "TypeScript, JavaScript, HTML, CSS"),
+            ("Web", "React.js, Next.js (App Router, Server Components), Vite, Astro, Three.js, React Three Fiber"),
+            ("Mobile", "React Native, Expo, Expo EAS, Notifee, Google Maps, App Store and Google Play releases"),
+            ("AI Tools", "Claude Code, Claude Duet, Codex, Gemini, Command Code, Cursor, GitHub Copilot, MCP servers"),
+            ("UI &amp; Styling", "Tailwind CSS, Ant Design, Material UI, Framer Motion, reusable components, accessibility"),
+            ("State &amp; Forms", "Redux Toolkit, Redux-Saga, Redux Thunk, React Query, Zustand, Context API, Formik, Yup, Zod"),
+            ("APIs &amp; Real-time", "REST APIs, GraphQL, Axios, Socket.io, Pusher, WebSockets, Firebase, Supabase, AWS Amplify, Stripe"),
+            ("Backend", "Node.js, Express.js, MongoDB, KeystoneJS"),
+            ("Tools &amp; Platforms", "Git, GitHub, GitLab, Bitbucket, pull requests, Jira, Trello, Vercel"),
         ],
     ),
 }
@@ -291,11 +360,17 @@ def job_html(key, bullets):
 def build(name, v):
     jobs = "\n".join(job_html(k, v["jobs"][k]) for k in ("contrive", "adroid", "appcrates", "alsalam"))
     full = "\n".join(full_project(P[k]) for k in v["full"])
+    full += "\n".join(compact_project(P[k]) for k in v.get("full_compact", []))
     compact = "\n".join(compact_project(P[k]) for k in v["compact"])
     ch = v.get("compact_heading")
     second = "\n".join(full_project(P[k]) for k in v.get("second_full", []))
     compact_block = (f'<h2>{ch}</h2>\n' if ch else "") + second + compact
     skills = "\n".join(f"  <dt>{a}</dt><dd>{b}</dd>" for a, b in v["skills"])
+    skills_block = f'<h2>Technical Skills</h2>\n<dl class="skills">\n{skills}\n</dl>\n'
+    extra = ""
+    if v.get("extra"):
+        lis = "\n".join(f"  <li>{b}</li>" for b in v["extra"])
+        extra = f'<h2>{v["extra_heading"]}</h2>\n<ul>\n{lis}\n</ul>\n\n'
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -317,18 +392,13 @@ def build(name, v):
 <h2>Summary</h2>
 <p>{v['summary']}</p>
 
-<h2>Professional Experience</h2>
+{skills_block}<h2>Professional Experience</h2>
 
 {jobs}
-<h2>{'Selected Projects' if not ch else ('Mobile Projects' if name == 'React_Native' else 'Web Projects')}</h2>
+{extra}<h2>{'Selected Projects' if not ch else ('Mobile Projects' if name == 'React_Native' else 'Web Projects')}</h2>
 
 {full}
 {compact_block}
-<h2>Technical Skills</h2>
-<dl class="skills">
-{skills}
-</dl>
-
 {EDUCATION}
 
 </body>
@@ -344,4 +414,5 @@ def build(name, v):
 
 if __name__ == "__main__":
     for n, v in VARIANTS.items():
-        build(n, v)
+        if len(sys.argv) < 2 or n in sys.argv[1:]:
+            build(n, v)
